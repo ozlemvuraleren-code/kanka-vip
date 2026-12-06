@@ -258,6 +258,18 @@ function gununSozu(){
 function tost(m){document.querySelectorAll(".tost").forEach(x=>x.remove());const t=document.createElement("div");t.className="tost";t.textContent=m;document.body.appendChild(t);setTimeout(()=>t.remove(),2200)}
 function suHedef(){return D.profil?.suHedef||10}
 function kaloriHedef(){return D.profil?.kalori||1800}
+/* Öneri: WhatsApp'ı hazır mesajla açar; kişi Özlem'i ya da grubu kendisi seçer (uygulamada telefon numarası tutulmaz) */
+function oneriGonderilebilir(){return D.profil&&D.profil.ad!=="Özlem"}
+function oneriGonder(){
+  const metin="💡 Kanka VIP için önerim:\n\n\n— "+(D.profil?.ad||"");
+  window.open("https://wa.me/?text="+encodeURIComponent(metin),"_blank","noopener");
+}
+function oneriKarti(){
+  return oneriGonderilebilir()?`<div class="kart" style="background:var(--gunes-acik);text-align:center">
+     <div style="font-size:30px">💡</div><h3 style="margin:4px 0">Aklına bir fikir mi geldi?</h3>
+     <p class="kucuk">Kanka VIP'te görmek istediğin yeni bir bölüm, bir soru, bir düzeltme… Özlem'e yaz, birlikte büyütelim.</p>
+     <button class="btn" style="margin-top:12px;background:var(--gunes);color:#5C4313" data-oneri-gonder>Özlem'e öneri gönder</button></div>`:"";
+}
 function paylas(metin){
   if(navigator.share){navigator.share({text:metin}).catch(()=>{})}
   else window.open("https://wa.me/?text="+encodeURIComponent(metin),"_blank","noopener");
@@ -616,6 +628,7 @@ function sKosem(){
      <input id="rutinAd" style="margin-top:12px" maxlength="80" placeholder="ör. 10 dakika meditasyon">
      <div class="satir" style="margin-top:8px"><input id="rutinUrl" placeholder="Link (isteğe bağlı)" inputmode="url"><button class="btn" data-rutin-ekle>+</button></div>
    </div>
+   ${oneriKarti()}
   </main>`;
 }
 function pKisayol(){
@@ -930,6 +943,9 @@ function pAyarlar(){
    <p class="kucuk soluk">${D.kilit?"Defterin şifreli 🔒 Uygulamadan çıkınca kendiliğinden kilitlenir.":"Günlüğünü ve yolculuk cevaplarını 4 haneli bir şifreyle koru."}</p>
    ${D.kilit?`<div class="ikili" style="margin-top:8px"><button class="btn ikincil" id="aSifreDegis">Değiştir</button><button class="btn ikincil" id="aSifreKaldir">Kaldır</button></div>`
      :`<button class="btn tam" style="margin-top:8px;background:var(--lavanta)" id="aSifreKoy">🔒 Şifre koy</button>`}
+   ${oneriGonderilebilir()?`<h3 style="margin-top:24px">Öneri</h3>
+   <p class="kucuk soluk">Yeni bir bölüm ya da düzeltme mi istiyorsun? WhatsApp'ta hazır bir mesaj açılır, Özlem'i ya da grubu seçip gönderirsin.</p>
+   <button class="btn tam" style="margin-top:8px;background:var(--gunes);color:#5C4313" data-oneri-gonder>💡 Özlem'e öneri gönder</button>`:""}
    <h3 style="margin-top:24px">Yedek</h3>
    <p class="kucuk soluk">Her şey sadece bu telefonda saklanır. Telefon değiştirirken yedeğini al.</p>
    <div class="ikili" style="margin-top:8px"><button class="btn ikincil" id="aYedekAl">Yedek al</button>
@@ -1069,6 +1085,7 @@ document.addEventListener("click",e=>{
   if(d.paraAy){const [y,m]=paraAy.split("-").map(Number);paraAy=ayAnahtar(new Date(y,m-1+ +d.paraAy,1));ciz();return}
   if(d.paraSil){if(confirm("Bu kayıt silinsin mi?")){D.para=D.para.filter(p=>p.id!==d.paraSil);kaydet();ciz()}return}
   if(d.ajanda){ajandaSekme=d.ajanda;ciz();return}
+  if(d.oneriGonder!==undefined){oneriGonder();return}
   if(d.kurulumGizle!==undefined){D.kurulumGizle=true;kaydet();ciz();tost("İstersen Ayarlar'dan yine bakabilirsin");return}
   if(d.kurulum!==undefined){
     if(kurulumIstegi){kurulumIstegi.prompt();kurulumIstegi.userChoice.finally(()=>{kurulumIstegi=null;ciz()});return}
