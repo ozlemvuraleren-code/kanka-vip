@@ -1,10 +1,10 @@
-/* Günlüğüm 2027 – service worker
+/* Kanka VIP – service worker
    - Uygulama dosyalarını saklar: internet olmadan da açılır.
    - Yazı tiplerini ilk açılışta saklar.
    - Android'de (Chrome, kurulu uygulama) sabah günaydın bildirimi gönderir.
    Kullanıcının kayıtları burada değil, telefondaki IndexedDB'de durur ve hiçbir yere gönderilmez. */
 "use strict";
-const SURUM = "gunlugum-v2";
+const SURUM = "gunlugum-v3";
 const FONT_DEPO = "gunlugum-font-v1";
 const DOSYALAR = ["./", "index.html", "app.js", "sozler.js", "manifest.webmanifest",
   "ikon-192.png", "ikon-512.png", "apple-touch-icon.png", "favicon.png"];

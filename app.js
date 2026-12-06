@@ -294,8 +294,9 @@ function ciz(){
 
 function karsilama(){
   return `<div class="karsilama">
-   <div style="font-size:44px">🌿</div>
-   <h1>Hoş geldin</h1>
+   <img src="ikon-192.png" alt="" width="88" height="88" style="border-radius:24px;box-shadow:var(--golge)">
+   <div class="marka">Kanka VIP</div>
+   <h1 style="margin-top:6px">Hoş geldin</h1>
    <p class="soluk">2027'de sana eşlik edecek günlüğün hazır.<br>Sen hangimizsin?</p>
    <div class="isimler">${ISIMLER.map(i=>`<button data-isim="${i}">${i}</button>`).join("")}</div>
   </div>`;
@@ -952,7 +953,7 @@ function pAyarlar(){
     pinGir({baslik:"Şifreyi kaldır",alt:"Onaylamak için şifreni gir",dogrula:pinDogruMu,tamam:()=>{D.kilit=null;defterAcik=false;kaydet();ciz();tost("Şifre kaldırıldı")}})};
   p.querySelector("#aYedekAl").onclick=()=>kilidiAc(()=>{
     const a=document.createElement("a");a.href=URL.createObjectURL(new Blob([JSON.stringify(D)],{type:"application/json"}));
-    a.download="gunlugum-yedek-"+bugun()+".json";a.click();
+    a.download="kanka-vip-yedek-"+bugun()+".json";a.click();
   });
   p.querySelector("#aYedekYukle").onchange=e=>{
     const f=e.target.files[0];if(!f)return;e.target.value="";kilidiAc(()=>{const r=new FileReader();
