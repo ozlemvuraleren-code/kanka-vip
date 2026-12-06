@@ -4,7 +4,7 @@
    - Android'de (Chrome, kurulu uygulama) sabah günaydın bildirimi gönderir.
    Kullanıcının kayıtları burada değil, telefondaki IndexedDB'de durur ve hiçbir yere gönderilmez. */
 "use strict";
-const SURUM = "gunlugum-v4";
+const SURUM = "gunlugum-v5";
 const FONT_DEPO = "gunlugum-font-v1";
 const DOSYALAR = ["./", "index.html", "app.js", "sozler.js", "manifest.webmanifest",
   "ikon-192.png", "ikon-512.png", "apple-touch-icon.png", "favicon.png"];
@@ -44,7 +44,8 @@ self.addEventListener("fetch", e => {
   e.respondWith(caches.open(SURUM).then(async c => {
     const anahtar = istek.mode === "navigate" ? "index.html" : istek;
     const var_ = await c.match(anahtar, { ignoreSearch: true });
-    const ag = fetch(istek, { cache: "no-cache" }).then(cevap => {
+    // Sayfa açma isteğine ayar eklenemez; o yüzden adresi yeniden isteriz
+    const ag = fetch(istek.mode === "navigate" ? istek.url : istek, { cache: "no-cache" }).then(cevap => {
       if (cevap.ok && cevap.type === "basic") c.put(anahtar, cevap.clone());
       return cevap;
     }).catch(() => null);
