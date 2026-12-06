@@ -1,0 +1,20 @@
+{
+  "name": "Günlüğüm 2027",
+  "short_name": "Günlüğüm",
+  "description": "Günaydın sözleri, günlük, su ve beslenme takibi, 12 aylık psikolojik sağlamlık yolculuğu, bütçe, kitaplık ve kültür-sanat ajandası.",
+  "lang": "tr",
+  "dir": "ltr",
+  "id": "./",
+  "start_url": "./",
+  "scope": "./",
+  "display": "standalone",
+  "orientation": "portrait",
+  "background_color": "#FBF5EE",
+  "theme_color": "#E9806A",
+  "categories": ["lifestyle", "health", "productivity"],
+  "icons": [
+    { "src": "ikon-192.png", "sizes": "192x192", "type": "image/png", "purpose": "any" },
+    { "src": "ikon-512.png", "sizes": "512x512", "type": "image/png", "purpose": "any" },
+    { "src": "ikon-512.png", "sizes": "512x512", "type": "image/png", "purpose": "maskable" }
+  ]
+}
