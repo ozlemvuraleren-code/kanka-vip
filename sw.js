@@ -4,7 +4,7 @@
    - Android'de (Chrome, kurulu uygulama) sabah günaydın bildirimi gönderir.
    Kullanıcının kayıtları burada değil, telefondaki IndexedDB'de durur ve hiçbir yere gönderilmez. */
 "use strict";
-const SURUM = "gunlugum-v3";
+const SURUM = "gunlugum-v4";
 const FONT_DEPO = "gunlugum-font-v1";
 const DOSYALAR = ["./", "index.html", "app.js", "sozler.js", "manifest.webmanifest",
   "ikon-192.png", "ikon-512.png", "apple-touch-icon.png", "favicon.png"];
@@ -12,7 +12,8 @@ const DOSYALAR = ["./", "index.html", "app.js", "sozler.js", "manifest.webmanife
 importScripts("sozler.js");
 
 self.addEventListener("install", e => {
-  e.waitUntil(caches.open(SURUM).then(c => c.addAll(DOSYALAR)).then(() => self.skipWaiting()));
+  // cache:"reload" → tarayıcının kendi önbelleğini atla, sunucudan taze dosya al
+  e.waitUntil(caches.open(SURUM).then(c => c.addAll(DOSYALAR.map(d => new Request(d, { cache: "reload" })))).then(() => self.skipWaiting()));
 });
 
 self.addEventListener("activate", e => {
@@ -43,7 +44,7 @@ self.addEventListener("fetch", e => {
   e.respondWith(caches.open(SURUM).then(async c => {
     const anahtar = istek.mode === "navigate" ? "index.html" : istek;
     const var_ = await c.match(anahtar, { ignoreSearch: true });
-    const ag = fetch(istek).then(cevap => {
+    const ag = fetch(istek, { cache: "no-cache" }).then(cevap => {
       if (cevap.ok && cevap.type === "basic") c.put(anahtar, cevap.clone());
       return cevap;
     }).catch(() => null);
