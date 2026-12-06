@@ -136,6 +136,15 @@ main{padding:0 16px}
 .not-kart.alinti{border-left-color:var(--gunes);font-family:'Fraunces',serif}
 .not-kart .alt{display:flex;justify-content:space-between;align-items:center;margin-top:8px;font-family:'Nunito',sans-serif}
 
+/* Sabah ikramı */
+.ikram{text-align:center;background:linear-gradient(180deg,#FFF8F0,#FBEBDD)}
+.ikram .fincan{display:flex;justify-content:center;margin-bottom:4px}
+.ikram .soz-kucuk{font-family:'Fraunces',serif;font-size:17px;margin-top:6px}
+.buhar path{animation:buhar 2.6s ease-in-out infinite;opacity:0}
+.buhar path:nth-child(2){animation-delay:.6s}.buhar path:nth-child(3){animation-delay:1.2s}
+@keyframes buhar{0%{opacity:0;transform:translateY(6px)}40%{opacity:.85}100%{opacity:0;transform:translateY(-10px)}}
+@media (prefers-reduced-motion:reduce){.buhar path{animation:none;opacity:.6}}
+
 /* Günlük */
 .duygular{display:grid;grid-template-columns:repeat(5,1fr);gap:6px;margin-top:8px}
 .duygu{display:flex;flex-direction:column;align-items:center;gap:4px;padding:10px 2px;border-radius:16px;background:var(--krem);font-size:12px;font-weight:700;color:var(--soluk);border:2px solid transparent}

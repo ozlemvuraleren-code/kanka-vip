@@ -157,7 +157,7 @@ const KESIF={
 
 /* ============ DURUM ============ */
 const ANAHTAR="gunlugum_2027";
-const bos={profil:null,gorevler:[],su:{},yemek:[],cevaplar:{},para:[],kumbara:{ad:"",hedef:0,biriken:0},etkinlik:[],anilar:[],kitaplar:[],kitapHedef:12,kisayol:null,ilgiler:null,rutin:[],rutinTik:{},gunluk:{},kilit:null};
+const bos={profil:null,gorevler:[],su:{},yemek:[],cevaplar:{},para:[],kumbara:{ad:"",hedef:0,biriken:0},etkinlik:[],anilar:[],kitaplar:[],kitapHedef:12,kisayol:null,ilgiler:null,rutin:[],rutinTik:{},gunluk:{},kilit:null,ikram:{}};
 let D=JSON.parse(JSON.stringify(bos));
 function kosemVarsayilan(){
   if(!D.profil)return;
@@ -212,7 +212,7 @@ function veriTemizle(v){
   const L=x=>Array.isArray(x)?x.filter(o=>o&&typeof o==="object"):[];
   const O=x=>x&&typeof x==="object"&&!Array.isArray(x)?x:{};
   const t=Object.assign(JSON.parse(JSON.stringify(bos)),O(v));
-  if(t.profil){const p=O(t.profil);t.profil={ad:S(p.ad).slice(0,30)||"Sevgili",kalori:N(p.kalori)||1800,suHedef:Math.min(15,Math.max(4,N(p.suHedef)||10)),baslangic:TARIH(p.baslangic)}}
+  if(t.profil){const p=O(t.profil);t.profil={ad:S(p.ad).slice(0,30)||"Sevgili",kalori:N(p.kalori)||1800,suHedef:Math.min(15,Math.max(4,N(p.suHedef)||10)),baslangic:TARIH(p.baslangic),icecek:p.icecek==="cay"||p.icecek==="kahve"?p.icecek:undefined}}
   t.gorevler=L(t.gorevler).map(g=>({id:ID(g.id),tarih:TARIH(g.tarih),saat:SAAT(g.saat),metin:S(g.metin),bitti:!!g.bitti}));
   t.su=Object.fromEntries(Object.entries(O(t.su)).filter(([k])=>/^\d{4}-\d{2}-\d{2}$/.test(k)).map(([k,x])=>[k,Math.min(15,Math.max(0,N(x)))]));
   t.yemek=L(t.yemek).map(y=>({id:ID(y.id),tarih:TARIH(y.tarih),ogun:["sabah","öğle","ara","akşam"].includes(y.ogun)?y.ogun:"ara",ad:S(y.ad),kcal:N(y.kcal),adet:Math.max(1,Math.round(N(y.adet)))}));
@@ -235,6 +235,7 @@ function veriTemizle(v){
     return [k,{duygu:["harika","iyi","idare","yorgun","zor"].includes(g.duygu)?g.duygu:"",metin:S(g.metin),sukur:(Array.isArray(g.sukur)?g.sukur:[]).slice(0,3).map(S),foto:FOTO(g.foto),guncelleme:S(g.guncelleme)}]}));
   const KL=O(t.kilit);t.kilit=KL.ozet&&KL.tuz?{tuz:S(KL.tuz),ozet:S(KL.ozet),ipucu:S(KL.ipucu).slice(0,60)}:null;
   t.kurulumGizle=!!t.kurulumGizle;
+  t.ikram=Object.fromEntries(Object.entries(O(t.ikram)).filter(([k])=>/^\d{4}-\d{2}-\d{2}$/.test(k)).map(([k,x])=>[k,!!x]));
   return t;
 }
 function kaydet(){clearTimeout(kayitZ);kayitZ=setTimeout(depoYaz,250)}
@@ -269,6 +270,55 @@ function oneriKarti(){
      <div style="font-size:30px">💡</div><h3 style="margin:4px 0">Aklına bir fikir mi geldi?</h3>
      <p class="kucuk">Kanka VIP'te görmek istediğin yeni bir bölüm, bir soru, bir düzeltme… Özlem'e yaz, birlikte büyütelim.</p>
      <button class="btn" style="margin-top:12px;background:var(--gunes);color:#5C4313" data-oneri-gonder>Özlem'e öneri gönder</button></div>`:"";
+}
+/* ============ SABAH İKRAMI: her gün 10.00'da Özlem'den kahve (Gülhan'a çay) ============ */
+const IKRAM_SAAT=10;
+const IKRAM_SOZ={
+ kahve:["Bir yudum mola, bir nefes sen.","Köpüğü bol olsun, günün güzel geçsin.","Bu fincan senin için; acele etme.","Bir fincan kahvenin kırk yıl hatırı var; bizimkinin ömür boyu.",
+  "İki dakika dur, sadece kahveni iç.","Bugün de buradayım; kahven benden.","Kokusu yetişsin, gerisini sohbete bırakalım.","Kahven sıcak, kalbin sıcak olsun.",
+  "Günün ortasında küçük bir kucaklama: kahve.","Bir fincan, bir gülümseme, biraz da sen."],
+ cay:["Demli bir çay, demli bir dostluk.","İnce belli bardakta sıcacık bir mola.","Tavşan kanı bir çay, senin için demlendi.","Çay bahane, sohbet şahane.",
+  "Bir çay içimlik ara ver kendine.","Çayın taze, günün güzel olsun.","Şekerini sen at, sevgisini ben kattım.","Bu bardak senin; yudum yudum iç.",
+  "Çaydanlık hep sıcak, kapımız hep açık.","Bir bardak çay, bin bardak muhabbet."]
+};
+function icecek(){const i=D.profil?.icecek;return i==="cay"||i==="kahve"?i:(D.profil?.ad==="Gülhan"?"cay":"kahve")}
+function ikramZamani(){return new Date().getHours()>=IKRAM_SAAT}
+function ikramMetni(){
+  const t=icecek(), l=IKRAM_SOZ[t], oz=D.profil?.ad==="Özlem";
+  return {baslik:oz?(t==="cay"?"Kızlardan sana bir çay 🫖":"Kızlardan sana bir kahve ☕"):(t==="cay"?"Özlem'den sana bir çay 🫖":"Özlem'den sana bir kahve ☕"),
+    soz:l[gunNo()%l.length]};
+}
+function fincanSVG(tur){
+  const buhar=`<g class="buhar" fill="none" stroke="#C9B6A6" stroke-width="2.5" stroke-linecap="round">
+    <path d="M50 30 q-6 -7 0 -14 q6 -7 0 -14"/><path d="M60 26 q-6 -7 0 -14 q6 -7 0 -14"/><path d="M70 30 q-6 -7 0 -14 q6 -7 0 -14"/></g>`;
+  if(tur==="cay")return `<svg viewBox="0 0 120 112" width="120" height="112" aria-hidden="true">${buhar}
+    <ellipse cx="60" cy="98" rx="40" ry="8" fill="#fff" stroke="#E8DCD2" stroke-width="2"/><ellipse cx="60" cy="97" rx="22" ry="4" fill="#F3ECE4"/>
+    <defs><clipPath id="cayKes"><rect x="0" y="44" width="120" height="60"/></clipPath>
+      <linearGradient id="cayRenk" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#D2603A"/><stop offset="1" stop-color="#8E2F1C"/></linearGradient></defs>
+    <path d="M44 36 q-3 20 7 30 q4 5 0 11 q-5 9 -2 18 h22 q3 -9 -2 -18 q-4 -6 0 -11 q10 -10 7 -30 z" fill="url(#cayRenk)" clip-path="url(#cayKes)"/>
+    <path d="M44 36 q-3 20 7 30 q4 5 0 11 q-5 9 -2 18 h22 q3 -9 -2 -18 q-4 -6 0 -11 q10 -10 7 -30 z" fill="rgba(255,255,255,.25)" stroke="#D8C8BC" stroke-width="2"/>
+    <ellipse cx="60" cy="36" rx="16" ry="3" fill="none" stroke="#D8C8BC" stroke-width="2"/>
+    <path d="M86 96 l18 -6" stroke="#C9B9B0" stroke-width="3" stroke-linecap="round"/></svg>`;
+  return `<svg viewBox="0 0 120 112" width="120" height="112" aria-hidden="true">${buhar}
+    <ellipse cx="60" cy="96" rx="46" ry="9" fill="#fff" stroke="#E8DCD2" stroke-width="2"/><ellipse cx="60" cy="95" rx="26" ry="5" fill="#F3ECE4"/>
+    <path d="M86 56 q15 2 11 15 q-3 9 -13 6" fill="none" stroke="#E9806A" stroke-width="4" stroke-linecap="round"/>
+    <path d="M33 46 h54 l-6 40 q-1 5 -6 5 h-30 q-5 0 -6 -5 z" fill="#fff" stroke="#E9806A" stroke-width="2.5" stroke-linejoin="round"/>
+    <path d="M36 62 h48" stroke="#F2C877" stroke-width="3"/><path d="M38 70 h44" stroke="#FBE3DC" stroke-width="2"/>
+    <ellipse cx="60" cy="46" rx="27" ry="5.5" fill="#6B4430"/><ellipse cx="60" cy="46" rx="20" ry="3.6" fill="#C9A27E" opacity=".85"/></svg>`;
+}
+function ikramKarti(){
+  if(!D.profil||!ikramZamani())return "";
+  const m=ikramMetni(), t=icecek(), ictim=!!(D.ikram||{})[bugun()], oz=D.profil.ad==="Özlem";
+  const kizlar=ISIMLER.filter(i=>i!=="Özlem"), kahveSay=kizlar.filter(i=>i!=="Gülhan").length;
+  return `<div class="kart ikram">
+    <div class="fincan">${fincanSVG(t)}</div>
+    <h3>${m.baslik}</h3>
+    <p class="soz-kucuk">“${m.soz}”</p>
+    ${oz?`<p class="kucuk soluk" style="margin-top:6px">Sen de bugün kızlara ${kahveSay} kahve, 1 çay ısmarladın 💛</p>`:""}
+    ${ictim?`<p class="kucuk" style="margin-top:12px;color:#4E8C6B;font-weight:700">Afiyet olsun! ${t==="cay"?"🫖":"☕"}</p>`
+      :`<button class="btn" style="margin-top:12px" data-ikram-ic>${t==="cay"?"Çayımı içtim":"Kahvemi içtim"}${oz?"":", teşekkürler Özlem"} 💛</button>`}
+    ${!oz&&ictim?`<button class="btn ince ikincil" style="margin-top:8px" data-ikram-tesekkur>WhatsApp'tan teşekkür et</button>`:""}
+  </div>`;
 }
 function paylas(metin){
   if(navigator.share){navigator.share({text:metin}).catch(()=>{})}
@@ -346,6 +396,8 @@ function sBugun(){
      <p class="soz">“${gununSozu()}”</p>
      <button class="btn ince" style="background:rgba(255,255,255,.6);color:#4A2E2A" data-paylas-soz>Kızlarla paylaş</button>
    </div>
+
+   ${ikramKarti()}
 
    ${!kuruluMu()&&!D.kurulumGizle?`<div class="kart" style="background:var(--ege-acik)">
      <div class="kart-baslik"><h3>📲 Telefonuna kur</h3><button class="sil" data-kurulum-gizle aria-label="Gizle">×</button></div>
@@ -933,6 +985,8 @@ function pAyarlar(){
    <label>Adım</label><input id="aAd" value="${kac(P.ad)}" maxlength="30">
    <div class="ikili"><div><label>Günlük kalori hedefi</label><input id="aKcal" type="number" min="1000" max="4000" value="${kaloriHedef()}"></div>
    <div><label>Günlük su (bardak)</label><input id="aSu" type="number" min="4" max="15" value="${suHedef()}"></div></div>
+   <label>Saat 10 ikramım</label>
+   <div class="cip-grup"><button class="cip-sec ${icecek()==="kahve"?"aktif":""}" data-a-icecek="kahve">☕ Kahve</button><button class="cip-sec ${icecek()==="cay"?"aktif":""}" data-a-icecek="cay">🫖 Çay</button></div>
    <p class="kucuk soluk" style="margin-top:6px">Kalori ihtiyacı kişiden kişiye değişir. Emin değilsen bir diyetisyene danışabilirsin.</p>
    <button class="btn tam" style="margin-top:14px" id="aKaydet">Kaydet</button>
    <h3 style="margin-top:24px">Hatırlatmalar</h3>
@@ -954,6 +1008,7 @@ function pAyarlar(){
     P.ad=p.querySelector("#aAd").value.trim()||P.ad;
     P.kalori=Math.min(4000,Math.max(1000,+p.querySelector("#aKcal").value||1800));
     P.suHedef=Math.min(15,Math.max(4,+p.querySelector("#aSu").value||10));
+    const ic=p.querySelector("[data-a-icecek].aktif");if(ic)P.icecek=ic.dataset.aIcecek;
     kaydet();p.remove();ciz();tost("Kaydedildi");
   };
   p.querySelector("#aBildirim").onclick=async()=>{
@@ -961,6 +1016,7 @@ function pAyarlar(){
     const r=await Notification.requestPermission();
     if(r==="granted"){tost("Bildirimler açıldı");hatirlaticiKur();sabahSelamiKur();p.remove()}else tost("İzin verilmedi");
   };
+  p.querySelectorAll("[data-a-icecek]").forEach(b=>b.onclick=()=>p.querySelectorAll("[data-a-icecek]").forEach(x=>x.classList.toggle("aktif",x===b)));
   const ak=p.querySelector("#aKurulum");if(ak)ak.onclick=()=>{p.remove();if(kurulumIstegi)kurulumIstegi.prompt();else pKurulum()};
   const sk=p.querySelector("#aSifreKoy");if(sk)sk.onclick=()=>{p.remove();sifreKoy()};
   const sd=p.querySelector("#aSifreDegis");if(sd)sd.onclick=()=>{p.remove();
@@ -1086,6 +1142,9 @@ document.addEventListener("click",e=>{
   if(d.paraSil){if(confirm("Bu kayıt silinsin mi?")){D.para=D.para.filter(p=>p.id!==d.paraSil);kaydet();ciz()}return}
   if(d.ajanda){ajandaSekme=d.ajanda;ciz();return}
   if(d.oneriGonder!==undefined){oneriGonder();return}
+  if(d.ikramIc!==undefined){(D.ikram=D.ikram||{})[bugun()]=true;kaydet();ciz();tost(icecek()==="cay"?"Afiyet olsun 🫖":"Afiyet olsun ☕");return}
+  if(d.ikramTesekkur!==undefined){const t=icecek();
+    window.open("https://wa.me/?text="+encodeURIComponent((t==="cay"?"🫖 Çay için":"☕ Kahve için")+" teşekkürler Özlem! 💛\n— "+D.profil.ad),"_blank","noopener");return}
   if(d.kurulumGizle!==undefined){D.kurulumGizle=true;kaydet();ciz();tost("İstersen Ayarlar'dan yine bakabilirsin");return}
   if(d.kurulum!==undefined){
     if(kurulumIstegi){kurulumIstegi.prompt();kurulumIstegi.userChoice.finally(()=>{kurulumIstegi=null;ciz()});return}
@@ -1161,6 +1220,8 @@ function hatirlaticiKur(){
     const [s,d]=g.saat.split(":").map(Number);const z=new Date();z.setHours(s,d,0,0);const fark=z-simdi;
     if(fark>0)zamanlayicilar.push(setTimeout(()=>bildir("⏰ "+g.metin,"Zamanı geldi, "+D.profil.ad+". Bitince tiklemeyi unutma!"),fark));
   });
+  {const z=new Date();z.setHours(IKRAM_SAAT,0,0,0);const fark=z-simdi;
+    if(fark>0)zamanlayicilar.push(setTimeout(()=>{const m=ikramMetni();bildir(m.baslik,m.soz);if(sekme==="bugun")ciz()},fark))}
   [11,14,17].forEach(s=>{const z=new Date();z.setHours(s,0,0,0);const fark=z-simdi;
     if(fark>0)zamanlayicilar.push(setTimeout(()=>{if((D.su[bugun()]||0)<suHedef())bildir("💧 Su molası","Bir bardak su içtin mi?")},fark))});
 }

@@ -4,7 +4,7 @@
    - Android'de (Chrome, kurulu uygulama) sabah günaydın bildirimi gönderir.
    Kullanıcının kayıtları burada değil, telefondaki IndexedDB'de durur ve hiçbir yere gönderilmez. */
 "use strict";
-const SURUM = "gunlugum-v6";
+const SURUM = "gunlugum-v7";
 const FONT_DEPO = "gunlugum-font-v1";
 const DOSYALAR = ["./", "index.html", "app.js", "sozler.js", "manifest.webmanifest",
   "ikon-192.png", "ikon-512.png", "apple-touch-icon.png", "favicon.png"];
@@ -93,15 +93,26 @@ function bugunAnahtar(d) { return d.getFullYear() + "-" + (d.getMonth() + 1) + "
 self.addEventListener("periodicsync", e => {
   if (e.tag !== "gunaydin") return;
   e.waitUntil((async () => {
-    const simdi = new Date(), saat = simdi.getHours();
-    if (saat < 6 || saat >= 12) return;
-    const son = await idbOku("sonGunaydin");
-    if (son === bugunAnahtar(simdi)) return;
+    const simdi = new Date(), saat = simdi.getHours(), gun = bugunAnahtar(simdi);
     const durum = await idbOku("durum");
-    const ad = durum && durum.profil && durum.profil.ad ? ", " + durum.profil.ad : "";
-    await self.registration.showNotification("Günaydın" + ad + " ☀️", {
-      body: gunaydinSozu(simdi), icon: "ikon-192.png", badge: "ikon-192.png", tag: "gunaydin"
-    });
-    await idbYaz("sonGunaydin", bugunAnahtar(simdi));
+    const p = (durum && durum.profil) || {};
+    const ad = p.ad ? ", " + p.ad : "";
+    // Günaydın: 06.00–12.00 arası, günde bir kez
+    if (saat >= 6 && saat < 12 && (await idbOku("sonGunaydin")) !== gun) {
+      await self.registration.showNotification("Günaydın" + ad + " ☀️", {
+        body: gunaydinSozu(simdi), icon: "ikon-192.png", badge: "ikon-192.png", tag: "gunaydin"
+      });
+      await idbYaz("sonGunaydin", gun);
+    }
+    // Saat 10 ikramı: 10.00–14.00 arası, günde bir kez (Gülhan'a çay, diğerlerine kahve; Özlem'e kızlardan)
+    if (saat >= 10 && saat < 14 && (await idbOku("sonIkram")) !== gun) {
+      const cay = p.icecek === "cay" || (!p.icecek && p.ad === "Gülhan");
+      const kimden = p.ad === "Özlem" ? "Kızlardan" : "Özlem'den";
+      await self.registration.showNotification(kimden + " sana bir " + (cay ? "çay 🫖" : "kahve ☕"), {
+        body: cay ? "Demli bir çay, demli bir dostluk." : "Bir yudum mola, bir nefes sen.",
+        icon: "ikon-192.png", badge: "ikon-192.png", tag: "ikram"
+      });
+      await idbYaz("sonIkram", gun);
+    }
   })());
 });
