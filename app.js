@@ -53,44 +53,53 @@ const YOLCULUK=[
   sozler:["Geldiğin yola bak; ne kadar güçlü olduğunu gör.","Kendini kutlamak için başka bir sebep bekleme.","Her adım bir hasattı.","Bu yıl da büyüdün, hem de çok.","Teşekkürler, kendine; hiç vazgeçmediğin için.","Yeni yıl, yeni sayfa; kalem yine senin elinde."]}
 ];
 
-const YEMEKLER=[
- ["Mercimek çorbası (1 kase)",160],["Ezogelin çorbası (1 kase)",170],["Yayla çorbası (1 kase)",150],["Tavuk suyu çorba (1 kase)",120],["Domates çorbası (1 kase)",110],
- ["Beyaz peynir (1 dilim, 30 g)",80],["Kaşar peyniri (1 dilim)",110],["Lor peyniri (2 yemek kaşığı)",50],["Zeytin (5 adet)",45],["Haşlanmış yumurta (1 adet)",78],
- ["Menemen (2 yumurta)",250],["Sahanda yumurta (2 adet)",220],["Omlet (2 yumurta)",200],["Simit (1 adet)",290],["Poğaça (1 adet)",230],
- ["Ekmek (1 dilim)",70],["Tam buğday ekmeği (1 dilim)",65],["Bal (1 tatlı kaşığı)",30],["Tereyağı (1 tatlı kaşığı)",36],["Domates-salatalık (1 tabak)",35],
- ["Yoğurt (1 kase)",110],["Ayran (1 bardak)",70],["Süt (1 bardak)",120],["Kefir (1 bardak)",110],["Cacık (1 kase)",90],
- ["Kuru fasulye (1 porsiyon)",300],["Nohut yemeği (1 porsiyon)",280],["Zeytinyağlı taze fasulye",180],["Zeytinyağlı enginar (1 adet)",150],["Zeytinyağlı yaprak sarma (5 adet)",200],
- ["Imam bayıldı (1 porsiyon)",250],["Karnıyarık (1 porsiyon)",380],["Türlü (1 porsiyon)",200],["Ispanak yemeği (1 porsiyon)",150],["Fırın sebze (1 tabak)",200],
- ["Pirinç pilavı (1 porsiyon)",250],["Bulgur pilavı (1 porsiyon)",220],["Makarna (1 porsiyon)",350],["Mantı (1 porsiyon)",450],["Börek (1 dilim)",300],
- ["Gözleme (1 adet)",350],["Lahmacun (1 adet)",280],["Pide (1/2 adet)",450],["Pizza (2 dilim)",550],["Hamburger (1 adet)",550],
- ["Izgara köfte (5 adet)",350],["Izgara tavuk göğsü (150 g)",250],["Tavuk şiş (1 porsiyon)",300],["Izgara balık (1 porsiyon)",280],["Ton balığı (1/2 kutu)",120],
- ["Döner (1 porsiyon)",500],["Tavuk döner dürüm",550],["Mercimek köftesi (4 adet)",200],["Çoban salata (1 tabak)",100],["Mevsim salata (zeytinyağlı)",130],
- ["Kinoa salatası (1 tabak)",250],["Ton balıklı salata",280],["Humus (3 yemek kaşığı)",150],["Elma (1 adet)",80],["Muz (1 adet)",105],
- ["Portakal (1 adet)",65],["Mandalina (2 adet)",70],["Çilek (1 kase)",50],["Üzüm (1 kase)",100],["Karpuz (1 dilim)",85],
- ["Ceviz (3 adet)",100],["Badem (10 adet)",70],["Fındık (10 adet)",90],["Kuru kayısı (3 adet)",50],["Hurma (2 adet)",130],
- ["Çay (şekersiz)",2],["Çay (1 şekerli)",20],["Türk kahvesi (şekersiz)",10],["Filtre kahve (sütlü)",50],["Latte (orta)",190],
- ["Meyve suyu (1 bardak)",120],["Kola (1 kutu)",140],["Sütlaç (1 kase)",250],["Baklava (2 dilim)",330],["Kek (1 dilim)",250],
- ["Bitter çikolata (2 kare)",110],["Dondurma (1 top)",130],["Kurabiye (2 adet)",160],["Patates kızartması (1 porsiyon)",350],["Cips (küçük paket)",250]
-];
+/* Besin listesi, hazır tabaklar ve tahmin tablosu besinler.js'de (BESINLER, TABAKLAR, TAHMIN). */
 
 const HAFIF=[
- {ad:"Mercimek çorbası",kcal:160,ogun:["öğle","akşam"],not:"Lif ve protein dolu, tok tutar"},
- {ad:"Yoğurt + 2 ceviz + tarçın",kcal:180,ogun:["sabah","ara"],not:"Bağırsak dostu, pratik"},
+ {ad:"Mercimek çorbası",kcal:160,ogun:["öğle","akşam"],not:"Lif ve protein dolu, tok tutar",g:1},
+ {ad:"Yoğurt + 2 ceviz + tarçın",kcal:180,ogun:["sabah","ara"],not:"Bağırsak dostu, pratik",g:1},
  {ad:"Menemen (az yağlı) + 1 dilim tam buğday",kcal:290,ogun:["sabah"],not:"Güne sıcak başlangıç"},
- {ad:"Haşlanmış yumurta + domates-salatalık",kcal:115,ogun:["sabah","ara"],not:"Hafif ve doyurucu"},
- {ad:"Elma + 10 badem",kcal:150,ogun:["ara"],not:"Tatlı isteğine iyi gelir"},
- {ad:"Zeytinyağlı taze fasulye + yoğurt",kcal:290,ogun:["öğle","akşam"],not:"Ege mutfağından hafif bir tabak"},
- {ad:"Izgara tavuk + bol yeşil salata",kcal:350,ogun:["öğle","akşam"],not:"Protein dengesi için"},
- {ad:"Izgara balık + roka salatası",kcal:330,ogun:["akşam"],not:"Omega-3, İzmir usulü"},
- {ad:"Fırın sebze + 3 kaşık humus",kcal:300,ogun:["öğle","akşam"],not:"Renkli tabak, renkli gün"},
- {ad:"Kefir + 1 avuç çilek",kcal:150,ogun:["ara","sabah"],not:"Ferahlatıcı ara öğün"},
- {ad:"Kinoa salatası",kcal:250,ogun:["öğle"],not:"Uzun süre tok tutar"},
+ {ad:"Menemen (az yağlı) + 1 dilim karabuğday ekmeği",kcal:300,ogun:["sabah"],not:"Glutensiz, sıcacık bir sabah",g:1},
+ {ad:"Haşlanmış yumurta + domates-salatalık",kcal:115,ogun:["sabah","ara"],not:"Hafif ve doyurucu",g:1},
+ {ad:"Avokadolu karabuğday ekmeği + yumurta",kcal:280,ogun:["sabah"],not:"İyi yağlar, uzun tokluk",g:1},
+ {ad:"Chia puding + yaban mersini",kcal:230,ogun:["sabah","ara"],not:"Bir gece önceden hazırla",g:1},
+ {ad:"Elma + 10 badem",kcal:150,ogun:["ara"],not:"Tatlı isteğine iyi gelir",g:1},
+ {ad:"Zeytinyağlı taze fasulye + yoğurt",kcal:290,ogun:["öğle","akşam"],not:"Ege mutfağından hafif bir tabak",g:1},
+ {ad:"Izgara tavuk + bol yeşil salata",kcal:350,ogun:["öğle","akşam"],not:"Protein dengesi için",g:1},
+ {ad:"Izgara balık + roka salatası",kcal:330,ogun:["akşam"],not:"Omega-3, İzmir usulü",g:1},
+ {ad:"Fırın sebze + 3 kaşık humus",kcal:300,ogun:["öğle","akşam"],not:"Renkli tabak, renkli gün",g:1},
+ {ad:"Kefir + 1 avuç çilek",kcal:150,ogun:["ara","sabah"],not:"Ferahlatıcı ara öğün",g:1},
+ {ad:"Kinoa salatası",kcal:250,ogun:["öğle"],not:"Uzun süre tok tutar",g:1},
+ {ad:"Karabuğday salatası + yoğurt",kcal:290,ogun:["öğle","akşam"],not:"Glutensiz, lifli ve doyurucu",g:1},
+ {ad:"Buddha bowl (nohut, sebze, tahin)",kcal:420,ogun:["öğle"],not:"Tek kasede dengeli öğün",g:1},
+ {ad:"Pancar-ceviz salatası + lor",kcal:230,ogun:["öğle","akşam"],not:"Demir, lif ve renk",g:1},
  {ad:"Ayran + 4 mercimek köftesi",kcal:270,ogun:["öğle","ara"],not:"Paylaşmalık hafif öğün"},
  {ad:"Cacık + 1 dilim tam buğday",kcal:155,ogun:["akşam","ara"],not:"Akşam için hafif"},
- {ad:"Lor peyniri + domates + nane",kcal:110,ogun:["sabah","ara"],not:"Düşük kalori, yüksek protein"},
- {ad:"Ispanak yemeği + yoğurt",kcal:260,ogun:["akşam"],not:"Demir ve kalsiyum bir arada"},
- {ad:"Bitki çayı + 2 kuru kayısı",kcal:50,ogun:["ara","akşam"],not:"Akşam tatlı krizi için"}
+ {ad:"Cacık + 2 pirinç patlağı",kcal:160,ogun:["akşam","ara"],not:"Akşam için hafif ve glutensiz",g:1},
+ {ad:"Lor peyniri + domates + nane",kcal:110,ogun:["sabah","ara"],not:"Düşük kalori, yüksek protein",g:1},
+ {ad:"Ispanak yemeği + yoğurt",kcal:260,ogun:["akşam"],not:"Demir ve kalsiyum bir arada",g:1},
+ {ad:"Havuç + 3 kaşık humus",kcal:150,ogun:["ara"],not:"Çıtır ve tok tutan bir ara",g:1},
+ {ad:"Bitki çayı + 2 kuru kayısı",kcal:50,ogun:["ara","akşam"],not:"Akşam tatlı krizi için",g:1}
 ];
+/* ---- Sofra yardımcıları ---- */
+function sade(s){return String(s||"").toLocaleLowerCase("tr").replace(/[çğıöşüâîû]/g,c=>({"ç":"c","ğ":"g","ı":"i","ö":"o","ş":"s","ü":"u","â":"a","î":"i","û":"u"})[c])}
+const BESIN_DIZIN=(typeof BESINLER!=="undefined"?BESINLER:[]).map(([ad,kcal,kat,g])=>({ad,kcal,g:!!g,h:sade(ad+" "+(BESIN_KAT[kat]||"")+(g?" glutensiz":""))}));
+function besinBul(ad){return BESIN_DIZIN.find(b=>b.ad===ad)}
+function glutensizMi(){return !!D.profil?.glutensiz}
+function adetYaz(a){const t=Math.floor(a),y=a-t>0.01;return (t?String(t):"")+(y?"½":"")||"½"}
+function yemekAra(q){
+  const qs=sade(q).split(/\s+/).filter(Boolean);if(!qs.length)return [];
+  const benim=(D.benimYemek||[]).map(b=>({ad:b.ad,kcal:b.kcal,g:false,benim:true,h:sade(b.ad)}));
+  const gl=glutensizMi();
+  return [...benim,...BESIN_DIZIN].filter(b=>qs.every(k=>b.h.includes(k))).map(b=>{const a=sade(b.ad);
+    let p=a.startsWith(qs[0])?0:(a.split(/[\s(,/-]+/).some(w=>w.startsWith(qs[0]))?1:2);
+    if(b.benim)p-=3; if(gl&&!b.g&&!b.benim)p+=3; return [p,b]}).sort((x,y)=>x[0]-y[0]).slice(0,30).map(x=>x[1]);
+}
+function tahminKcal(){
+  const tur=$("#ozelTur")?.value, boy=+(document.querySelector("[data-ozel-boy].aktif")?.dataset.ozelBoy||1);
+  const t=TAHMIN[+tur];const k=$("#ozelKcal");
+  if(t&&k){k.value=Math.round(t[1]*boy/5)*5;const n=$("#ozelNot");if(n)n.textContent=`Orta porsiyon ≈ ${t[2]}. Tahmini değer; biliyorsan değiştirebilirsin.`}
+}
 
 const GIDER_KAT=["Market","Fatura","Kira / Aidat","Ulaşım","Sağlık","Giyim","Kültür-Sanat","Keyif","Çocuk / Aile","Diğer"];
 const GELIR_KAT=["Maaş","Ek gelir","Kira geliri","Diğer"];
@@ -157,7 +166,7 @@ const KESIF={
 
 /* ============ DURUM ============ */
 const ANAHTAR="gunlugum_2027";
-const bos={profil:null,gorevler:[],su:{},yemek:[],cevaplar:{},para:[],kumbara:{ad:"",hedef:0,biriken:0},etkinlik:[],anilar:[],kitaplar:[],kitapHedef:12,kisayol:null,ilgiler:null,rutin:[],rutinTik:{},gunluk:{},kilit:null,ikram:{}};
+const bos={profil:null,gorevler:[],su:{},yemek:[],cevaplar:{},para:[],kumbara:{ad:"",hedef:0,biriken:0},etkinlik:[],anilar:[],kitaplar:[],kitapHedef:12,kisayol:null,ilgiler:null,rutin:[],rutinTik:{},gunluk:{},kilit:null,ikram:{},benimYemek:[]};
 let D=JSON.parse(JSON.stringify(bos));
 function kosemVarsayilan(){
   if(!D.profil)return;
@@ -212,10 +221,11 @@ function veriTemizle(v){
   const L=x=>Array.isArray(x)?x.filter(o=>o&&typeof o==="object"):[];
   const O=x=>x&&typeof x==="object"&&!Array.isArray(x)?x:{};
   const t=Object.assign(JSON.parse(JSON.stringify(bos)),O(v));
-  if(t.profil){const p=O(t.profil);t.profil={ad:S(p.ad).slice(0,30)||"Sevgili",kalori:N(p.kalori)||1800,suHedef:Math.min(15,Math.max(4,N(p.suHedef)||10)),baslangic:TARIH(p.baslangic),icecek:p.icecek==="cay"||p.icecek==="kahve"?p.icecek:undefined}}
+  if(t.profil){const p=O(t.profil);t.profil={ad:S(p.ad).slice(0,30)||"Sevgili",kalori:N(p.kalori)||1800,suHedef:Math.min(15,Math.max(4,N(p.suHedef)||10)),baslangic:TARIH(p.baslangic),icecek:p.icecek==="cay"||p.icecek==="kahve"?p.icecek:undefined,glutensiz:p.glutensiz===true?true:undefined}}
   t.gorevler=L(t.gorevler).map(g=>({id:ID(g.id),tarih:TARIH(g.tarih),saat:SAAT(g.saat),metin:S(g.metin),bitti:!!g.bitti}));
   t.su=Object.fromEntries(Object.entries(O(t.su)).filter(([k])=>/^\d{4}-\d{2}-\d{2}$/.test(k)).map(([k,x])=>[k,Math.min(15,Math.max(0,N(x)))]));
-  t.yemek=L(t.yemek).map(y=>({id:ID(y.id),tarih:TARIH(y.tarih),ogun:["sabah","öğle","ara","akşam"].includes(y.ogun)?y.ogun:"ara",ad:S(y.ad),kcal:N(y.kcal),adet:Math.max(1,Math.round(N(y.adet)))}));
+  t.yemek=L(t.yemek).map(y=>({id:ID(y.id),tarih:TARIH(y.tarih),ogun:["sabah","öğle","ara","akşam"].includes(y.ogun)?y.ogun:"ara",ad:S(y.ad),kcal:N(y.kcal),adet:N(y.adet)>0?Math.min(20,Math.max(0.5,Math.round(N(y.adet)*2)/2)):1}));
+  t.benimYemek=L(t.benimYemek).map(b=>({ad:S(b.ad).trim().slice(0,60),kcal:Math.min(3000,Math.max(0,Math.round(N(b.kcal))))})).filter(b=>b.ad).slice(0,200);
   t.cevaplar=Object.fromEntries(Object.entries(O(t.cevaplar)).filter(([k])=>/^\d{1,2}-\d$/.test(k)).map(([k,x])=>[k,S(x)]));
   t.para=L(t.para).map(p=>({id:ID(p.id),tur:p.tur==="gelir"?"gelir":"gider",tutar:N(p.tutar),kategori:S(p.kategori),aciklama:S(p.aciklama),tarih:TARIH(p.tarih)}));
   const K=O(t.kumbara);t.kumbara={ad:S(K.ad),hedef:N(K.hedef),biriken:N(K.biriken)};
@@ -388,7 +398,7 @@ function sBugun(){
   const gorevler=D.gorevler.filter(g=>g.tarih===b).sort((x,y)=>(x.saat||"99").localeCompare(y.saat||"99"));
   const biten=gorevler.filter(g=>g.bitti).length;
   const qid=new Date().getMonth()+"-"+(haftaNo()-1);
-  const kcal=D.yemek.filter(y=>y.tarih===b).reduce((t,y)=>t+y.kcal*y.adet,0);
+  const kcal=Math.round(D.yemek.filter(y=>y.tarih===b).reduce((t,y)=>t+y.kcal*y.adet,0));
   return `${ust(selam()+", "+kac(D.profil.ad))}
   <main>
    <div class="kart gunaydin">
@@ -705,11 +715,15 @@ function pKisayol(){
 function ogunSaat(){const s=new Date().getHours();return s<11?"sabah":s<15?"öğle":s<18?"ara":"akşam"}
 function sSofra(){
   const liste=D.yemek.filter(y=>y.tarih===yemekGun);
-  const top=liste.reduce((t,y)=>t+y.kcal*y.adet,0), hedef=kaloriHedef(), kalan=hedef-top;
+  const top=Math.round(liste.reduce((t,y)=>t+y.kcal*y.adet,0)), hedef=kaloriHedef(), kalan=hedef-top;
   const yuzde=Math.min(100,top/hedef*100);
-  const ogun=ogunSaat();
-  let oneriler=HAFIF.filter(h=>h.ogun.includes(ogun)&&h.kcal<=Math.max(kalan,120));
-  if(oneriler.length<3)oneriler=HAFIF.filter(h=>h.kcal<=200);
+  const ogun=ogunSaat(), gl=glutensizMi();
+  const hafif=HAFIF.filter(h=>!gl||h.g);
+  let oneriler=hafif.filter(h=>h.ogun.includes(ogun)&&h.kcal<=Math.max(kalan,120));
+  if(oneriler.length<3)oneriler=hafif.filter(h=>h.kcal<=200);
+  const tabaklar=(typeof TABAKLAR!=="undefined"?TABAKLAR:[]).map(([ad,ikon,p])=>{const parca=p.map(([n,a])=>[besinBul(n),a]).filter(x=>x[0]);
+    return {ad,ikon,parca,kcal:Math.round(parca.reduce((t,[b,a])=>t+b.kcal*a,0)),g:parca.every(([b])=>b.g)}}).filter(t=>t.parca.length&&(!gl||t.g));
+  const benim=D.benimYemek||[];
   const g=gunNo(); oneriler=oneriler.map((o,i)=>[o,(i*7+g)%oneriler.length]).sort((a,b)=>a[1]-b[1]).slice(0,3).map(x=>x[0]);
   const ogunler=["sabah","öğle","ara","akşam"];
   const ogunAd={sabah:"Kahvaltı","öğle":"Öğle",ara:"Ara öğün","akşam":"Akşam"};
@@ -731,17 +745,31 @@ function sSofra(){
      <label>Öğün</label>
      <div class="cip-grup" id="ogunSec">${ogunler.map(o=>`<button class="cip-sec ${o===ogun?"aktif":""}" data-ogun="${o}">${ogunAd[o]}</button>`).join("")}</div>
      <label>Yiyecek ara</label>
-     <input id="yemekAra" placeholder="ör. mercimek, simit, elma…" autocomplete="off">
+     <input id="yemekAra" placeholder="ör. karabuğday, pancar, simit, latte…" autocomplete="off">
      <div id="yemekSonuc"></div>
-     <details style="margin-top:10px"><summary class="kucuk soluk" style="cursor:pointer">Listede yoksa kendin ekle</summary>
-       <div class="ikili" style="margin-top:6px"><input id="ozelAd" placeholder="Yiyecek"><input id="ozelKcal" type="number" min="0" placeholder="kcal"></div>
-       <button class="btn ince ada" style="margin-top:8px" data-ozel-yemek>Ekle</button>
+     ${tabaklar.length?`<label style="margin-top:12px">Hazır tabaklar <span class="kucuk soluk">· tek dokunuşla hepsi eklenir</span></label>
+     <div class="tabaklar">${tabaklar.map((t,i)=>`<button data-tabak="${i}">${t.ikon} ${kac(t.ad)}<small>${t.parca.length} parça · ${t.kcal} kcal</small></button>`).join("")}</div>`:""}
+     <details style="margin-top:10px" id="ozelDetay"><summary class="kucuk soluk" style="cursor:pointer">Listede yoksa kendin ekle · kaloriyi biz tahmin ederiz</summary>
+       <div class="ozel-kutu">
+         <label style="margin-top:0">Ne yedin?</label><input id="ozelAd" placeholder="ör. annemin kabak böreği" maxlength="60">
+         <label>Ne tür bir şey?</label>
+         <select id="ozelTur"><option value="">Seç…</option>${TAHMIN.map(([t],i)=>`<option value="${i}">${t}</option>`).join("")}</select>
+         <label>Ne kadar?</label>
+         <div class="cip-grup"><button class="cip-sec" data-ozel-boy="0.6">Az</button><button class="cip-sec aktif" data-ozel-boy="1">Normal</button><button class="cip-sec" data-ozel-boy="1.5">Bol</button></div>
+         <label>Kalori</label><input id="ozelKcal" type="number" min="0" max="3000" placeholder="türünü seçince dolar">
+         <p class="kucuk soluk" id="ozelNot" style="margin-top:4px">Türünü seçince kaloriyi tahmin ederiz. Bir kez eklediğin yiyecek aramada ⭐ ile çıkar.</p>
+         <button class="btn ince ada" style="margin-top:8px" data-ozel-yemek>Ekle</button>
+       </div>
+       ${benim.length?`<div class="etiket" style="margin-top:12px">Benim yiyeceklerim</div>
+       ${benim.map((b,i)=>`<div class="liste-oge"><button style="text-align:left;flex:1" data-yemek-ekle="${kac(b.ad)}|${b.kcal}">⭐ ${kac(b.ad)} <span class="soluk kucuk">${b.kcal} kcal</span></button><button class="sil" data-benim-sil="${i}" title="Listemden çıkar">×</button></div>`).join("")}`:""}
      </details>
    </div>
 
    ${ogunler.map(o=>{const l=liste.filter(y=>y.ogun===o);if(!l.length)return"";
-     return `<div class="kart"><div class="kart-baslik"><h3>${ogunAd[o]}</h3><span class="soluk kucuk">${l.reduce((t,y)=>t+y.kcal*y.adet,0)} kcal</span></div>
-     ${l.map(y=>`<div class="liste-oge"><span>${kac(y.ad)}${y.adet>1?` <b>×${y.adet}</b>`:""}</span><span class="satir"><span class="soluk kucuk">${y.kcal*y.adet}</span><button class="sil" data-yemek-sil="${y.id}">×</button></span></div>`).join("")}</div>`}).join("")}
+     return `<div class="kart"><div class="kart-baslik"><h3>${ogunAd[o]}</h3><span class="soluk kucuk">${Math.round(l.reduce((t,y)=>t+y.kcal*y.adet,0))} kcal</span></div>
+     ${l.map(y=>`<div class="liste-oge"><span style="flex:1">${kac(y.ad)}<div class="kucuk soluk">${Math.round(y.kcal*y.adet)} kcal</div></span><span class="satir">
+       <span class="porsiyon"><button data-yemek-adet="${y.id}|-1" aria-label="Azalt">−</button><b>${adetYaz(y.adet)}</b><button data-yemek-adet="${y.id}|1" aria-label="Artır">+</button></span>
+       <button class="sil" data-yemek-sil="${y.id}">×</button></span></div>`).join("")}</div>`}).join("")}
 
    <div class="kart">
      <div class="etiket">Sana hafif öneriler</div>
@@ -987,6 +1015,9 @@ function pAyarlar(){
    <div><label>Günlük su (bardak)</label><input id="aSu" type="number" min="4" max="15" value="${suHedef()}"></div></div>
    <label>Saat 10 ikramım</label>
    <div class="cip-grup"><button class="cip-sec ${icecek()==="kahve"?"aktif":""}" data-a-icecek="kahve">☕ Kahve</button><button class="cip-sec ${icecek()==="cay"?"aktif":""}" data-a-icecek="cay">🫖 Çay</button></div>
+   <label>Beslenmem</label>
+   <div class="cip-grup"><button class="cip-sec ${P.glutensiz?"aktif":""}" data-a-glutensiz>🌾 Glutensiz besleniyorum</button></div>
+   <p class="kucuk soluk" style="margin-top:4px">Açarsan Sofra'da glutensiz besinler öne çıkar, öneriler ve hazır tabaklar glutensiz olur.</p>
    <p class="kucuk soluk" style="margin-top:6px">Kalori ihtiyacı kişiden kişiye değişir. Emin değilsen bir diyetisyene danışabilirsin.</p>
    <button class="btn tam" style="margin-top:14px" id="aKaydet">Kaydet</button>
    <h3 style="margin-top:24px">Hatırlatmalar</h3>
@@ -1009,6 +1040,7 @@ function pAyarlar(){
     P.kalori=Math.min(4000,Math.max(1000,+p.querySelector("#aKcal").value||1800));
     P.suHedef=Math.min(15,Math.max(4,+p.querySelector("#aSu").value||10));
     const ic=p.querySelector("[data-a-icecek].aktif");if(ic)P.icecek=ic.dataset.aIcecek;
+    if(p.querySelector("[data-a-glutensiz]").classList.contains("aktif"))P.glutensiz=true;else delete P.glutensiz;
     kaydet();p.remove();ciz();tost("Kaydedildi");
   };
   p.querySelector("#aBildirim").onclick=async()=>{
@@ -1017,6 +1049,7 @@ function pAyarlar(){
     if(r==="granted"){tost("Bildirimler açıldı");hatirlaticiKur();sabahSelamiKur();p.remove()}else tost("İzin verilmedi");
   };
   p.querySelectorAll("[data-a-icecek]").forEach(b=>b.onclick=()=>p.querySelectorAll("[data-a-icecek]").forEach(x=>x.classList.toggle("aktif",x===b)));
+  p.querySelector("[data-a-glutensiz]").onclick=e=>e.currentTarget.classList.toggle("aktif");
   const ak=p.querySelector("#aKurulum");if(ak)ak.onclick=()=>{p.remove();if(kurulumIstegi)kurulumIstegi.prompt();else pKurulum()};
   const sk=p.querySelector("#aSifreKoy");if(sk)sk.onclick=()=>{p.remove();sifreKoy()};
   const sd=p.querySelector("#aSifreDegis");if(sd)sd.onclick=()=>{p.remove();
@@ -1134,7 +1167,18 @@ document.addEventListener("click",e=>{
   if(d.ogun){document.querySelectorAll("[data-ogun]").forEach(x=>x.classList.toggle("aktif",x===t));return}
   if(d.yemekEkle){const [ad,k]=d.yemekEkle.split("|");yemekEkle(ad,+k);return}
   if(d.oneriEkle){const [ad,k]=d.oneriEkle.split("|");yemekEkle(ad,+k);return}
-  if(d.ozelYemek!==undefined){const ad=$("#ozelAd").value.trim(),k=+$("#ozelKcal").value;if(!ad||!(k>=0))return tost("Ad ve kalori yaz");yemekEkle(ad,k);return}
+  if(d.ozelYemek!==undefined){const ad=$("#ozelAd").value.trim().slice(0,60),kv=$("#ozelKcal").value.trim(),k=Math.round(+kv);
+    if(!ad)return tost("Ne yediğini yaz");if(kv===""||!(k>=0&&k<=3000))return tost("Türünü seç ya da kaloriyi yaz");
+    if(!Array.isArray(D.benimYemek))D.benimYemek=[];
+    const var_=D.benimYemek.find(b=>sade(b.ad)===sade(ad));if(var_)var_.kcal=k;else D.benimYemek.unshift({ad,kcal:k});
+    D.benimYemek=D.benimYemek.slice(0,200);yemekEkle(ad,k);return}
+  if(d.ozelBoy){document.querySelectorAll("[data-ozel-boy]").forEach(x=>x.classList.toggle("aktif",x===t));tahminKcal();return}
+  if(d.benimSil){D.benimYemek.splice(+d.benimSil,1);kaydet();ciz();const o=$("#ozelDetay");if(o)o.open=true;return}
+  if(d.tabak){const tb=TABAKLAR[+d.tabak];if(!tb)return;let n=0;
+    tb[2].forEach(([ad,a])=>{const b=besinBul(ad);if(b){yemekEkle(b.ad,b.kcal,a,true);n++}});
+    kaydet();ciz();tost(`${tb[0]}: ${n} parça eklendi 🍽️ Yemediğini × ile silebilirsin`);return}
+  if(d.yemekAdet){const [yid,yon]=d.yemekAdet.split("|");const y=D.yemek.find(v=>v.id===yid);if(!y)return;
+    y.adet=Math.min(20,Math.max(0.5,y.adet+(+yon)*0.5));kaydet();ciz();return}
   if(d.yemekSil){D.yemek=D.yemek.filter(y=>y.id!==d.yemekSil);kaydet();ciz();return}
   if(d.yemekGun){const x=new Date(yemekGun+"T00:00");x.setDate(x.getDate()+ +d.yemekGun);const n=bugun(x);if(n<=bugun()){yemekGun=n;ciz()}return}
   if(d.ay){seciliAy=+d.ay;ciz();return}
@@ -1173,20 +1217,22 @@ document.addEventListener("click",e=>{
   if(d.puan){const [i,n]=d.puan.split("|");const x=D.etkinlik.find(v=>v.id===i);x.puan=+n;kaydet();ciz();return}
   if(d.fotoAc){const [tp,fid]=d.fotoAc.split("|");pFoto(tp,fid);return}
 });
-function yemekEkle(ad,kcal){
+function yemekEkle(ad,kcal,adet=1,sessiz=false){
   const o=document.querySelector("[data-ogun].aktif")?.dataset.ogun||ogunSaat();
-  const v=D.yemek.find(y=>y.tarih===yemekGun&&y.ogun===o&&y.ad===ad);
-  if(v)v.adet++;else D.yemek.push({id:id(),tarih:yemekGun,ogun:o,ad,kcal,adet:1});
-  kaydet();ciz();tost(ad.split("(")[0].trim()+" eklendi");
+  const v=D.yemek.find(y=>y.tarih===yemekGun&&y.ogun===o&&y.ad===ad&&y.kcal===kcal);
+  if(v)v.adet=Math.min(20,v.adet+adet);else D.yemek.push({id:id(),tarih:yemekGun,ogun:o,ad,kcal,adet});
+  if(sessiz)return;
+  kaydet();ciz();tost(ad.split("(")[0].trim()+" eklendi · porsiyonu − / + ile ayarla");
 }
 document.addEventListener("input",e=>{
   const t=e.target;
   if(t.id==="yemekAra"){
-    const q=t.value.trim().toLocaleLowerCase("tr");const s=$("#yemekSonuc");
-    if(q.length<2){s.innerHTML="";return}
-    const r=YEMEKLER.filter(([a])=>a.toLocaleLowerCase("tr").includes(q)).slice(0,12);
-    s.innerHTML=r.length?`<div class="arama-sonuc">${r.map(([a,k])=>`<button data-yemek-ekle="${kac(a)}|${k}"><span>${kac(a)}</span><b class="soluk">${k}</b></button>`).join("")}</div>`
-      :`<p class="kucuk soluk" style="margin-top:6px">Bulamadım; aşağıdan kendin ekleyebilirsin.</p>`;
+    const q=t.value.trim();const s=$("#yemekSonuc");
+    if(sade(q).length<2){s.innerHTML="";return}
+    const r=yemekAra(q), gl=glutensizMi();
+    s.innerHTML=r.length?`<div class="arama-sonuc">${r.map(b=>`<button data-yemek-ekle="${kac(b.ad)}|${b.kcal}"><span>${b.benim?"⭐ ":""}${kac(b.ad)}${gl&&!b.benim?(b.g?`<span class="gl">glutensiz</span>`:`<span class="gl var">gluten</span>`):""}</span><b class="soluk">${b.kcal}</b></button>`).join("")}</div>`
+      :`<p class="kucuk soluk" style="margin-top:6px">Bulamadım. Aşağıdaki "kendin ekle" kısmından ekle; kaloriyi biz tahmin ederiz.</p>`;
+    if(!r.length){const o=$("#ozelDetay");if(o){o.open=true;const a=$("#ozelAd");if(a&&(!a.value||a.dataset.oto===a.value)){a.value=q;a.dataset.oto=q}}}
   }
   if(t.dataset.cevap){
     clearTimeout(t._z);t._z=setTimeout(()=>{D.cevaplar[t.dataset.cevap]=t.value;kaydet();
@@ -1204,6 +1250,7 @@ document.addEventListener("change",async e=>{
     if(t.dataset.etkFoto&&t.files[0]){const f=await fotoKucult(t.files[0]);const x=D.etkinlik.find(v=>v.id===t.dataset.etkFoto);x.foto=f;kaydet();ciz()}
   }catch(_){tost("Fotoğraf yüklenemedi")}
 });
+document.addEventListener("change",e=>{if(e.target.id==="ozelTur")tahminKcal()});
 
 /* ============ HATIRLATMALAR ============ */
 let zamanlayicilar=[];
