@@ -166,7 +166,7 @@ const KESIF={
 
 /* ============ DURUM ============ */
 const ANAHTAR="gunlugum_2027";
-const bos={profil:null,gorevler:[],su:{},yemek:[],cevaplar:{},para:[],kumbara:{ad:"",hedef:0,biriken:0},etkinlik:[],anilar:[],kitaplar:[],kitapHedef:12,kisayol:null,ilgiler:null,rutin:[],rutinTik:{},gunluk:{},kilit:null,ikram:{},benimYemek:[],mandala:{},mandalaSaat:"",muzikUrl:""};
+const bos={profil:null,gorevler:[],su:{},yemek:[],cevaplar:{},para:[],kumbara:{ad:"",hedef:0,biriken:0},etkinlik:[],anilar:[],kitaplar:[],kitapHedef:12,kisayol:null,ilgiler:null,rutin:[],rutinTik:{},gunluk:{},kilit:null,ikram:{},benimYemek:[],mandala:{},mandalaSaat:"",muzikUrl:"",sonYedek:"",yedekErtele:""};
 let D=JSON.parse(JSON.stringify(bos));
 function kosemVarsayilan(){
   if(!D.profil)return;
@@ -249,6 +249,8 @@ function veriTemizle(v){
     const r=Object.fromEntries(Object.entries(O(m.r)).filter(([i,c])=>/^\d{1,3}$/.test(i)&&/^#[0-9a-f]{6}$/i.test(S(c))));
     return [k,{r,bitti:!!m.bitti,duygu:["sakin","hafif","keyif","yorgun","karisik"].includes(m.duygu)?m.duygu:"",sure:Math.min(86400,Math.max(0,Math.round(N(m.sure))))}]}));
   t.mandalaSaat=SAAT(t.mandalaSaat);
+  t.sonYedek=/^\d{4}-\d{2}-\d{2}$/.test(S(t.sonYedek))?t.sonYedek:"";
+  t.yedekErtele=/^\d{4}-\d{2}-\d{2}$/.test(S(t.yedekErtele))?t.yedekErtele:"";
   t.muzikUrl=t.muzikUrl?URLx(t.muzikUrl):"";
   t.ikram=Object.fromEntries(Object.entries(O(t.ikram)).filter(([k])=>/^\d{4}-\d{2}-\d{2}$/.test(k)).map(([k,x])=>[k,!!x]));
   return t;
@@ -376,6 +378,11 @@ function karsilama(){
    <h1 style="margin-top:6px">Hoş geldin</h1>
    <p class="soluk">2027'de sana eşlik edecek günlüğün hazır.<br>Sen hangimizsin?</p>
    <div class="isimler">${ISIMLER.map(i=>`<button data-isim="${i}">${i}</button>`).join("")}</div>
+   <div style="margin-top:28px;text-align:center">
+     <p class="kucuk soluk">Daha önce kullandın ve yedeğin mi var?</p>
+     <label class="btn ikincil" style="margin-top:8px;justify-content:center">💾 Yedeğimi geri yükle<input type="file" accept="application/json,text/plain,.json,.txt" id="kYedek" hidden></label>
+     <div><button class="kucuk" style="margin-top:10px;color:var(--mercan);font-weight:700" data-yedek-rehber>Nasıl yapılır? ›</button></div>
+   </div>
   </div>`;
 }
 function mektup(ad){
@@ -420,6 +427,8 @@ function sBugun(){
      <div class="kart-baslik"><h3>📲 Telefonuna kur</h3><button class="sil" data-kurulum-gizle aria-label="Gizle">×</button></div>
      <p class="kucuk">Günlüğünü ana ekrana ekle; uygulama gibi açılsın, internetsiz de çalışsın${iphoneMu()?" ve yazdıkların güvende kalsın":""}.</p>
      <button class="btn ege" style="margin-top:12px" data-kurulum>${kurulumIstegi?"Şimdi kur":"Nasıl kurarım?"}</button></div>`:""}
+
+   ${yedekKarti()}
 
    ${D.kisayol.length?`<div class="kart" style="padding:14px 12px">
      <div class="kart-baslik" style="padding:0 6px"><span class="etiket">Köşem</span><button class="kucuk" style="color:var(--mercan);font-weight:700" data-git="kosem">Tümü ›</button></div>
@@ -1044,9 +1053,11 @@ function pAyarlar(){
    <p class="kucuk soluk">Yeni bir bölüm ya da düzeltme mi istiyorsun? WhatsApp'ta hazır bir mesaj açılır, Özlem'i ya da grubu seçip gönderirsin.</p>
    <button class="btn tam" style="margin-top:8px;background:var(--gunes);color:#5C4313" data-oneri-gonder>💡 Özlem'e öneri gönder</button>`:""}
    <h3 style="margin-top:24px">Yedek</h3>
-   <p class="kucuk soluk">Her şey sadece bu telefonda saklanır. Telefon değiştirirken yedeğini al.</p>
-   <div class="ikili" style="margin-top:8px"><button class="btn ikincil" id="aYedekAl">Yedek al</button>
-   <label class="btn ikincil" style="justify-content:center">Yedekten yükle<input type="file" accept="application/json" id="aYedekYukle" hidden></label></div>`);
+   <p class="kucuk">Her şey sadece bu telefonda saklanır. <b>⚠️ Uygulamayı ana ekrandan silersen kayıtların da silinir.</b> Haftada bir yedeğini kendine gönder.</p>
+   <p class="kucuk soluk" style="margin-top:6px">${D.sonYedek?`Son yedeğin: ${trTarih(D.sonYedek,true)}`:"Henüz hiç yedek almadın."} Yedek dosyası şifresizdir ve günlüğünü de içerir; sadece kendine (WhatsApp'ta kendi numarana, Drive'a ya da iCloud'a) gönder.</p>
+   <button class="btn tam" style="margin-top:10px" id="aYedekAl">💾 Yedeğimi gönder</button>
+   <label class="btn ikincil tam" style="justify-content:center;margin-top:8px">Yedekten geri yükle<input type="file" accept="application/json,text/plain,.json,.txt" id="aYedekYukle" hidden></label>
+   <button class="kucuk" style="margin-top:10px;color:var(--mercan);font-weight:700;width:100%" id="aYedekRehber">Nasıl yapılır? ›</button>`);
   p.querySelector("#aKaydet").onclick=()=>{
     P.ad=p.querySelector("#aAd").value.trim()||P.ad;
     P.kalori=Math.min(4000,Math.max(1000,+p.querySelector("#aKcal").value||1800));
@@ -1073,17 +1084,85 @@ function pAyarlar(){
     pinGir({baslik:"Mevcut şifre",alt:"Önce şu anki şifreni gir",dogrula:pinDogruMu,tamam:()=>sifreKoy()})};
   const sr=p.querySelector("#aSifreKaldir");if(sr)sr.onclick=()=>{p.remove();
     pinGir({baslik:"Şifreyi kaldır",alt:"Onaylamak için şifreni gir",dogrula:pinDogruMu,tamam:()=>{D.kilit=null;defterAcik=false;kaydet();ciz();tost("Şifre kaldırıldı")}})};
-  p.querySelector("#aYedekAl").onclick=()=>kilidiAc(()=>{
-    const a=document.createElement("a");a.href=URL.createObjectURL(new Blob([JSON.stringify(D)],{type:"application/json"}));
-    a.download="kanka-vip-yedek-"+bugun()+".json";a.click();
-  });
+  p.querySelector("#aYedekAl").onclick=()=>{p.remove();yedekVer()};
+  p.querySelector("#aYedekRehber").onclick=()=>{p.remove();pYedekRehber()};
   p.querySelector("#aYedekYukle").onchange=e=>{
-    const f=e.target.files[0];if(!f)return;e.target.value="";kilidiAc(()=>{const r=new FileReader();
-    r.onload=()=>{try{const v=JSON.parse(r.result);if(!v||typeof v!=="object"||!v.profil)throw 0;
+    const f=e.target.files[0];if(!f)return;e.target.value="";kilidiAc(()=>yedekOku(f,v=>{
       if(!confirm("Bu telefondaki kayıtların yerine yedektekiler gelecek. Emin misin?"))return;
-      D=veriTemizle(v);defterAcik=false;kaydet();p.remove();ciz();tost("Yedek yüklendi")}catch(_){tost("Bu dosya bir günlük yedeği değil")}};
-    r.readAsText(f);});
+      D=veriTemizle(v);defterAcik=false;kaydet();p.remove();ciz();hatirlaticiKur();tost("Yedek yüklendi 💛")}));
   };
+}
+/* ---- YEDEK ----
+   Kayıtlar yalnızca bu telefonda. Ana ekrandaki simge silinirse telefon kayıtları da siler;
+   bu yüzden yedeği paylaşım penceresiyle telefonun DIŞINA (kendine WhatsApp, Drive, iCloud) göndertiyoruz.
+   Android Chrome .json paylaşmaya izin vermediği için dosya .txt; içi yine JSON. */
+function gunFark(a,b){return Math.round((new Date(b+"T00:00")-new Date(a+"T00:00"))/864e5)}
+function yedekGerekli(){
+  if(!D.profil)return false;const b=bugun();
+  if(D.yedekErtele&&gunFark(D.yedekErtele,b)<2)return false;
+  if(D.sonYedek)return gunFark(D.sonYedek,b)>=7;
+  return gunFark(D.profil.baslangic||b,b)>=2;
+}
+function yedekVer(){
+  kilidiAc(async()=>{
+    const ad="kanka-vip-yedek-"+(D.profil?.ad||"")+"-"+bugun();
+    const metin=JSON.stringify({...D,sonYedek:bugun(),yedekErtele:""});
+    const tamam=()=>{D.sonYedek=bugun();D.yedekErtele="";kaydet();ciz();tost("Yedeğin hazır 💾 Telefonunun dışında güvende")};
+    try{
+      const dosya=new File([metin],ad+".txt",{type:"text/plain"});
+      if(navigator.canShare&&navigator.canShare({files:[dosya]})){
+        await navigator.share({files:[dosya],title:"Kanka VIP yedeğim"});return tamam();
+      }
+    }catch(e){if(e&&e.name==="AbortError")return;}
+    const a=document.createElement("a");a.href=URL.createObjectURL(new Blob([metin],{type:"application/json"}));
+    a.download=ad+".json";document.body.appendChild(a);a.click();setTimeout(()=>{URL.revokeObjectURL(a.href);a.remove()},1000);
+    tamam();
+  });
+}
+function yedekOku(f,sonra){
+  const r=new FileReader();
+  r.onload=()=>{try{const v=JSON.parse(r.result);if(!v||typeof v!=="object"||!v.profil)throw 0;sonra(v)}
+    catch(_){tost("Bu dosya bir Kanka VIP yedeği değil")}};
+  r.onerror=()=>tost("Dosya okunamadı");
+  r.readAsText(f);
+}
+function yedekKarti(){
+  if(!yedekGerekli())return "";
+  return `<div class="kart" style="background:var(--gunes-acik,#FCF1D6)">
+    <div class="kart-baslik"><h3>💾 ${D.sonYedek?"Bu hafta yedeğini aldın mı?":"İlk yedeğini al"}</h3></div>
+    <p class="kucuk">Kayıtların yalnızca bu telefonda duruyor. Uygulamayı yanlışlıkla silersen bu yedekle hepsi geri gelir. ${D.sonYedek?`Son yedeğin ${gunFark(D.sonYedek,bugun())} gün önce.`:""}</p>
+    <p class="kucuk soluk" style="margin-top:6px">Yedeği <b>sadece kendine</b> gönder: WhatsApp'ta kendi numarana ya da Drive/iCloud'a. İçinde günlüğün de var, gruba gönderme.</p>
+    <div class="satir" style="margin-top:12px;gap:8px"><button class="btn" data-yedek-ver>Yedeğimi gönder</button><button class="btn ikincil" data-yedek-ertele>Sonra</button></div>
+    <button class="kucuk" style="margin-top:10px;color:var(--mercan);font-weight:700" data-yedek-rehber>Nasıl yapılır? ›</button>
+  </div>`;
+}
+function pYedekRehber(){
+  const adim=(n,m)=>`<div class="satir" style="align-items:flex-start;gap:12px;margin:10px 0"><span class="cip" style="background:var(--mercan);color:#fff;flex-shrink:0">${n}</span><span>${m}</span></div>`;
+  const ios=iphoneMu();
+  const iphone=`<div class="kart"><h3>🍎 iPhone</h3>
+      <div class="etiket" style="margin-top:10px">Yedek gönderme</div>
+      ${adim(1,"<b>Yedeğimi gönder</b>'e dokun.")}
+      ${adim(2,"Açılan pencerede aşağı kaydır, <b>Dosyalara Kaydet</b>'i seç.")}
+      ${adim(3,"<b>iCloud Drive</b>'ı seç, sağ üstten <b>Kaydet</b>. Bu kadar!")}
+      <div class="etiket" style="margin-top:14px">Geri yükleme</div>
+      ${adim(1,"Uygulamayı kurup açınca isimlerin altındaki <b>Yedeğimi geri yükle</b>'ye dokun.")}
+      ${adim(2,"Açılan pencerede <b>Gözat</b> → <b>iCloud Drive</b>'a gir.")}
+      ${adim(3,"En yeni tarihli <b>kanka-vip-yedek</b> dosyasına dokun. Kayıtların geri gelir.")}</div>`;
+  const android=`<div class="kart"><h3>🤖 Android</h3>
+      <div class="etiket" style="margin-top:10px">Yedek gönderme</div>
+      ${adim(1,"<b>Yedeğimi gönder</b>'e dokun.")}
+      ${adim(2,"Açılan pencerede <b>Drive</b>'ı seç.")}
+      ${adim(3,"<b>Kaydet</b>'e dokun. Bu kadar!")}
+      <div class="etiket" style="margin-top:14px">Geri yükleme</div>
+      ${adim(1,"Uygulamayı kurup açınca isimlerin altındaki <b>Yedeğimi geri yükle</b>'ye dokun.")}
+      ${adim(2,"Açılan pencerede sol üstteki <b>☰</b> menüsünden <b>Drive</b>'a gir.")}
+      ${adim(3,"En yeni tarihli <b>kanka-vip-yedek</b> dosyasına dokun. Kayıtların geri gelir.")}</div>`;
+  pencere(`<h2>Yedek nasıl alınır?</h2>
+    <p class="kucuk soluk" style="margin-top:4px">Haftada bir, 10 saniyelik bir iş. Uygulama silinse ya da telefonun değişse bile kayıtların kaybolmaz.</p>
+    ${ios?iphone+android:android+iphone}
+    <div class="kart" style="background:var(--lavanta-acik)"><h3>💬 WhatsApp'a gönderdiysen</h3>
+      <p class="kucuk" style="margin-top:6px">Kişi listesinin en üstünde kendi adın ("Siz") var; yedeği oraya gönderebilirsin. Geri yüklemeden önce WhatsApp'ta dosyaya dokun, <b>Paylaş</b> → iPhone'da <b>Dosyalara Kaydet</b>, Android'de <b>Drive</b> de; sonra yukarıdaki geri yükleme adımlarını izle.</p></div>
+    <p class="kucuk soluk" style="text-align:center">🔒 Yedek dosyasında günlüğün de var. Sadece kendine gönder, gruba gönderme.</p>`);
 }
 function pKurulum(){
   const adim=(n,m)=>`<div class="satir" style="align-items:flex-start;gap:12px;margin:12px 0"><span class="cip" style="background:var(--mercan);color:#fff;flex-shrink:0">${n}</span><span>${m}</span></div>`;
@@ -1098,6 +1177,8 @@ function pKurulum(){
       ${adim(1,"Bu sayfayı <b>Chrome</b> ile aç.")}
       ${adim(2,"Sağ üstteki <b>⋮</b> menüsüne dokun.")}
       ${adim(3,"<b>Uygulamayı yükle</b> ya da <b>Ana ekrana ekle</b>'yi seç.")}</div>
+    <div class="kart" style="background:#FBE3DC"><h3>⚠️ Simgeyi silme</h3>
+      <p class="kucuk" style="margin-top:6px">Ana ekrandaki Kanka VIP simgesini silersen telefon, uygulamanın kayıtlarını da siler. Yerini değiştirmek istersen sadece taşı. Haftada bir Ayarlar'dan <b>Yedeğimi gönder</b> ile yedeğini kendine gönder.</p></div>
     <p class="kucuk soluk" style="text-align:center">Kurduktan sonra Ayarlar'dan bildirimlere izin vermeyi unutma.</p>`);
 }
 function pPara(){
@@ -1209,6 +1290,9 @@ document.addEventListener("click",e=>{
   if(d.ikramIc!==undefined){(D.ikram=D.ikram||{})[bugun()]=true;kaydet();ciz();tost(icecek()==="cay"?"Afiyet olsun 🫖":"Afiyet olsun ☕");return}
   if(d.ikramTesekkur!==undefined){const t=icecek();
     window.open("https://wa.me/?text="+encodeURIComponent((t==="cay"?"🫖 Çay için":"☕ Kahve için")+" teşekkürler Özlem! 💛\n— "+D.profil.ad),"_blank","noopener");return}
+  if(d.yedekVer!==undefined){yedekVer();return}
+  if(d.yedekRehber!==undefined){pYedekRehber();return}
+  if(d.yedekErtele!==undefined){D.yedekErtele=bugun();kaydet();ciz();tost("Tamam, iki gün sonra yine hatırlatırım");return}
   if(d.kurulumGizle!==undefined){D.kurulumGizle=true;kaydet();ciz();tost("İstersen Ayarlar'dan yine bakabilirsin");return}
   if(d.kurulum!==undefined){
     if(kurulumIstegi){kurulumIstegi.prompt();kurulumIstegi.userChoice.finally(()=>{kurulumIstegi=null;ciz()});return}
@@ -1271,6 +1355,10 @@ document.addEventListener("change",async e=>{
   }catch(_){tost("Fotoğraf yüklenemedi")}
 });
 document.addEventListener("change",e=>{if(e.target.id==="ozelTur")tahminKcal()});
+document.addEventListener("change",e=>{
+  if(e.target.id!=="kYedek")return;const f=e.target.files[0];e.target.value="";if(!f||D.profil)return;
+  yedekOku(f,v=>{D=veriTemizle(v);kaydet();ciz();hatirlaticiKur();tost(`Tekrar hoş geldin ${D.profil.ad} 💛 Kayıtların geri geldi`)});
+});
 
 /* ============ HATIRLATMALAR ============ */
 let zamanlayicilar=[];
