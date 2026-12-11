@@ -3,8 +3,13 @@
    - Handpan sesi telefonda Web Audio ile üretilir: kayıt yok, telif yok, internet gerekmez.
    - Boyalar D.mandala[tarih].r içinde { bölge no: "#renk" } olarak telefonda saklanır. */
 
-const M_RENKLER=["#E9806A","#F4A58F","#F7CFC2","#F2C877","#F8E6B0","#7FAF95","#B8D8C4","#4A86A8","#9CC5DC",
-  "#A98FC4","#D9CCEA","#C96F8F","#F4C3D2","#8E6E5E","#D8C3A5","#3E3441","#FFFFFF"];
+const M_RENKLER=[ // 4 sıra × 10: kırmızı-pembe-turuncu · sarı-yeşil · mavi-mor · toprak-nötr (son beyaz = silgi)
+  "#B23A48","#E05A5A","#E9806A","#F4A58F","#F7CFC2","#C96F8F","#E88FAE","#F4C3D2","#E8743B","#F5A962",
+  "#F2C877","#F8E6B0","#E9D758","#C5D86D","#8DB255","#5B8E4E","#7FAF95","#B8D8C4","#3F7F6E","#A7D7C5",
+  "#2E5E8C","#4A86A8","#9CC5DC","#5FB3C9","#CDE7F0","#6A5AA8","#A98FC4","#D9CCEA","#8E4F9E","#C9A3D4",
+  "#8E6E5E","#B98B6E","#D8C3A5","#EFE3D0","#A0522D","#6B6B6B","#A9A9A9","#D9D9D9","#3E3441","#FFFFFF"];
+const M_MUZIK_ARA=[["YouTube'da handpan ara","https://www.youtube.com/results?search_query="+encodeURIComponent("handpan rahatlatıcı müzik")],
+  ["Spotify'da handpan ara","https://open.spotify.com/search/"+encodeURIComponent("handpan")]];
 const M_DUYGU=[{k:"sakin",e:"😌",a:"Sakinleştim"},{k:"hafif",e:"🌿",a:"Hafifledim"},{k:"keyif",e:"😊",a:"Keyiflendim"},
   {k:"yorgun",e:"😴",a:"Hâlâ yorgunum"},{k:"karisik",e:"🌀",a:"Karışık"}];
 const M_REHBER=["Rahat bir yere otur. Omuzlarını kulaklarından uzaklaştır.","Çeneni gevşet, dilini damağından bırak.",
@@ -160,6 +165,7 @@ function mEkranAc(){
   mEkran=document.createElement("div");mEkran.className="mekran";
   document.body.appendChild(mEkran);document.body.style.overflow="hidden";
   mEkran.addEventListener("click",mTik);
+  mEkran.addEventListener("input",e=>{if(e.target.id==="mSerbest"&&mDurum)mRenkSec(e.target.value.toUpperCase())});
   return mEkran;
 }
 let mDurum=null;   // {tarih, adim, renk, geri:[], basla, gecen, zz, nz, zilCaldi}
@@ -200,10 +206,14 @@ function mBoya(){
   mEkran.innerHTML=`${mBar(`<span id="mSure">${tarihYazi}</span>`)}
    <p class="kucuk soluk" style="text-align:center;margin:0 16px">Bir renk seç, bir bölmeye dokun. Doğru ya da yanlış renk yok.</p>
    <div class="mtuval" id="mTuval">${mandalaSVG(t,m.r)}</div>
-   <div class="mpalet">${M_RENKLER.map(r=>`<button data-m-renk="${r}" class="${r===mDurum.renk?"aktif":""}" style="background:${r}" aria-label="Renk ${r}"></button>`).join("")}</div>
+   <div class="mpalet">${M_RENKLER.map(r=>`<button data-m-renk="${r}" class="${r===mDurum.renk?"aktif":""}${r==="#FFFFFF"?" silgi":""}" style="background:${r}" aria-label="${r==="#FFFFFF"?"Beyaz / sil":"Renk "+r}"></button>`).join("")}</div>
+   <div class="mpalet-alt">
+     <label class="mserbest" title="İstediğin rengi seç">🎨 Başka renk<input type="color" id="mSerbest" value="${/^#[0-9a-f]{6}$/i.test(mDurum.renk)?mDurum.renk:"#E9806A"}"></label>
+     <span class="kucuk soluk">Seçili:</span><span class="msecili" id="mSecili" style="background:${mDurum.renk}"></span>
+   </div>
    <div class="malt">
      <button class="btn ikincil" data-m-geri>↶ Geri al</button>
-     ${D.muzikUrl?`<button class="btn ikincil" data-m-muzik>🎵 Müziğim</button>`:""}
+     <button class="btn ikincil" data-m-muzik>🎵 Müziğim</button>
      <button class="btn ada" data-m-bitir>Bitirdim ✓</button></div>`;
   clearInterval(mDurum.zz);
   const sureYaz=()=>{const sn=Math.floor((Date.now()-mDurum.basla)/1000),el=document.getElementById("mSure");
@@ -276,6 +286,33 @@ async function mPaylas(){
     setTimeout(()=>{URL.revokeObjectURL(a.href);a.remove()},1000);tost("Resim indirildi; WhatsApp'tan gönderebilirsin");
   }catch(e){if(e&&e.name!=="AbortError")tost("Resim hazırlanamadı")}
 }
+function mRenkSec(r){
+  mDurum.renk=r;
+  mEkran.querySelectorAll("[data-m-renk]").forEach(x=>x.classList.toggle("aktif",x.dataset.mRenk===r));
+  const s=mEkran.querySelector("#mSecili");if(s)s.style.background=r;
+}
+function mSesKapat(){
+  Handpan.durdur();mDurum.ses=false;const b=mEkran&&mEkran.querySelector("[data-m-ses]");if(b)b.textContent="🔇";
+}
+function mMuzikPanel(){
+  mEkran.querySelector(".mpanel")?.remove();
+  const p=document.createElement("div");p.className="mpanel";
+  p.innerHTML=`<div class="mpanel-ic">
+    <div class="kart-baslik"><h3>🎵 Kendi müziğin</h3><button class="sil" data-m-panel-kapat aria-label="Kapat">×</button></div>
+    ${D.muzikUrl?`<button class="btn tam" data-m-muzik-ac style="margin-top:6px">▶ Müziğimi aç</button>
+      <p class="kucuk soluk" style="margin-top:6px">Müzik açılınca buraya geri dön ve boyamaya devam et.</p>`
+    :`<p class="kucuk" style="margin-top:4px">Uygulamanın kendi handpan sesi yerine sevdiğin bir müziği dinleyebilirsin. Bir kez eklemen yeterli:</p>
+      <ol class="madim"><li>Aşağıdan YouTube ya da Spotify'da handpan ara.</li>
+      <li>Beğendiğin müzikte <b>Paylaş</b> → <b>Bağlantıyı kopyala</b>'ya dokun.</li>
+      <li>Kanka VIP'e geri dön, bağlantıyı aşağıdaki kutuya yapıştır ve <b>Kaydet</b>.</li></ol>`}
+    <div class="satir" style="gap:8px;margin-top:10px;flex-wrap:wrap">${M_MUZIK_ARA.map(([a,u])=>`<a class="btn ince ikincil" href="${u}" target="_blank" rel="noopener noreferrer" data-m-muzik-dis>${a}</a>`).join("")}</div>
+    <label>Müzik bağlantın</label>
+    <input id="mMuzikUrl" type="url" inputmode="url" placeholder="https://… yapıştır" value="${kac(D.muzikUrl)}">
+    <button class="btn ada tam" style="margin-top:8px" data-m-muzik-kaydet>Kaydet</button>
+    <p class="kucuk soluk" style="margin-top:8px">Not: YouTube, uygulamadan çıkınca çoğu telefonda müziği durdurur. Spotify ise arkada çalmaya devam eder.</p>
+  </div>`;
+  mEkran.appendChild(p);
+}
 function mTik(e){
   if(!mDurum)return;
   const yol=e.target.closest("path[data-b]");
@@ -287,17 +324,24 @@ function mTik(e){
     if(yeni)m.r[i]=yeni;else delete m.r[i];
     yol.setAttribute("fill",yeni||"#FFFFFF");kaydet();return;
   }
-  const b=e.target.closest("button");if(!b)return;const d=b.dataset;
+  const b=e.target.closest("button,a[data-m-muzik-dis]");if(!b)return;const d=b.dataset;
   if(d.mKapat!==undefined)return mandalaKapat();
   if(d.mSes!==undefined){
     if(Handpan.acik){Handpan.durdur();mDurum.ses=false}else{mDurum.ses=Handpan.baslat(mDurum.tarih||bugun());if(!mDurum.ses)tost("Bu telefonda ses çalınamadı")}
     b.textContent=mDurum.ses?"🔊":"🔇";if(mDurum.ses)tost("Ses gelmiyorsa telefonun sessiz modunu kapat");return}
   if(d.mBoya!==undefined)return mBoya();
-  if(d.mRenk){mDurum.renk=d.mRenk;mEkran.querySelectorAll("[data-m-renk]").forEach(x=>x.classList.toggle("aktif",x===b));return}
+  if(d.mRenk){mRenkSec(d.mRenk);return}
   if(d.mGeri!==undefined){const s=mDurum.geri.pop();if(!s)return tost("Geri alınacak bir şey yok");
     const m=mKayit(mDurum.tarih);if(s[1])m.r[s[0]]=s[1];else delete m.r[s[0]];
     const p=mEkran.querySelector(`#mTuval path[data-b="${s[0]}"]`);if(p)p.setAttribute("fill",s[1]||"#FFFFFF");kaydet();return}
-  if(d.mMuzik!==undefined){const u=guvenliUrl(D.muzikUrl);if(u){Handpan.durdur();mDurum.ses=false;window.open(u,"_blank","noopener")}return}
+  if(d.mMuzik!==undefined)return mMuzikPanel();
+  if(d.mPanelKapat!==undefined){mEkran.querySelector(".mpanel")?.remove();return}
+  if(d.mMuzikAc!==undefined){const u=guvenliUrl(D.muzikUrl);if(u){mSesKapat();mEkran.querySelector(".mpanel")?.remove();window.open(u,"_blank","noopener")}return}
+  if(d.mMuzikKaydet!==undefined){const v=(mEkran.querySelector("#mMuzikUrl")?.value||"").trim();
+    if(!v){D.muzikUrl="";kaydet();tost("Müzik bağlantısı silindi");return mMuzikPanel()}
+    const u=guvenliUrl(v);if(!u)return tost("Bağlantı https:// ile başlamalı");
+    D.muzikUrl=u;kaydet();tost("Müziğin kaydedildi 🎵");return mMuzikPanel()}
+  if(d.mMuzikDis!==undefined){mSesKapat();return}   // arama bağlantısı kendi kendine açılır
   if(d.mBitir!==undefined){mSureEkle();return mBitir()}
   if(d.mDuygu){const m=mKayit(mDurum.tarih);m.duygu=d.mDuygu;m.bitti=true;kaydet();
     mEkran.querySelectorAll("[data-m-duygu]").forEach(x=>x.classList.toggle("aktif",x===b));mSonGoster();return}

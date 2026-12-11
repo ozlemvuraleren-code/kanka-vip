@@ -1029,7 +1029,7 @@ function pAyarlar(){
    <div class="ikili"><div><label>Hatırlatma saati</label><input id="aMSaat" type="time" value="${kac(D.mandalaSaat)}"></div><div></div></div>
    <p class="kucuk soluk" style="margin-top:4px">Boş bırakırsan hatırlatmaz. O gün mandalanı bitirdiysen de rahatsız etmez.</p>
    <label>Benim müziğim (isteğe bağlı)</label><input id="aMuzik" type="url" inputmode="url" placeholder="YouTube ya da Spotify bağlantısı" value="${kac(D.muzikUrl)}">
-   <p class="kucuk soluk" style="margin-top:4px">Uygulamanın kendi handpan sesi internetsiz çalışır. Sevdiğin bir listen varsa buraya ekle; boyarken "Müziğim" düğmesi çıkar.</p>
+   <p class="kucuk soluk" style="margin-top:4px">Uygulamanın kendi handpan sesi internetsiz çalışır. Sevdiğin bir müzik varsa bağlantısını buraya ya da boyama ekranındaki "🎵 Müziğim" düğmesinden ekle.</p>
    <p class="kucuk soluk" style="margin-top:6px">Kalori ihtiyacı kişiden kişiye değişir. Emin değilsen bir diyetisyene danışabilirsin.</p>
    <button class="btn tam" style="margin-top:14px" id="aKaydet">Kaydet</button>
    <h3 style="margin-top:24px">Hatırlatmalar</h3>
