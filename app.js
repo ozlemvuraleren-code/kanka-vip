@@ -166,7 +166,7 @@ const KESIF={
 
 /* ============ DURUM ============ */
 const ANAHTAR="gunlugum_2027";
-const bos={profil:null,gorevler:[],su:{},yemek:[],cevaplar:{},para:[],kumbara:{ad:"",hedef:0,biriken:0},etkinlik:[],anilar:[],kitaplar:[],kitapHedef:12,kisayol:null,ilgiler:null,rutin:[],rutinTik:{},gunluk:{},kilit:null,ikram:{},benimYemek:[]};
+const bos={profil:null,gorevler:[],su:{},yemek:[],cevaplar:{},para:[],kumbara:{ad:"",hedef:0,biriken:0},etkinlik:[],anilar:[],kitaplar:[],kitapHedef:12,kisayol:null,ilgiler:null,rutin:[],rutinTik:{},gunluk:{},kilit:null,ikram:{},benimYemek:[],mandala:{},mandalaSaat:"",muzikUrl:""};
 let D=JSON.parse(JSON.stringify(bos));
 function kosemVarsayilan(){
   if(!D.profil)return;
@@ -245,6 +245,11 @@ function veriTemizle(v){
     return [k,{duygu:["harika","iyi","idare","yorgun","zor"].includes(g.duygu)?g.duygu:"",metin:S(g.metin),sukur:(Array.isArray(g.sukur)?g.sukur:[]).slice(0,3).map(S),foto:FOTO(g.foto),guncelleme:S(g.guncelleme)}]}));
   const KL=O(t.kilit);t.kilit=KL.ozet&&KL.tuz?{tuz:S(KL.tuz),ozet:S(KL.ozet),ipucu:S(KL.ipucu).slice(0,60)}:null;
   t.kurulumGizle=!!t.kurulumGizle;
+  t.mandala=Object.fromEntries(Object.entries(O(t.mandala)).filter(([k])=>/^\d{4}-\d{2}-\d{2}$/.test(k)).map(([k,m])=>{m=O(m);
+    const r=Object.fromEntries(Object.entries(O(m.r)).filter(([i,c])=>/^\d{1,3}$/.test(i)&&/^#[0-9a-f]{6}$/i.test(S(c))));
+    return [k,{r,bitti:!!m.bitti,duygu:["sakin","hafif","keyif","yorgun","karisik"].includes(m.duygu)?m.duygu:"",sure:Math.min(86400,Math.max(0,Math.round(N(m.sure))))}]}));
+  t.mandalaSaat=SAAT(t.mandalaSaat);
+  t.muzikUrl=t.muzikUrl?URLx(t.muzikUrl):"";
   t.ikram=Object.fromEntries(Object.entries(O(t.ikram)).filter(([k])=>/^\d{4}-\d{2}-\d{2}$/.test(k)).map(([k,x])=>[k,!!x]));
   return t;
 }
@@ -408,6 +413,8 @@ function sBugun(){
    </div>
 
    ${ikramKarti()}
+
+   ${mandalaKarti()}
 
    ${!kuruluMu()&&!D.kurulumGizle?`<div class="kart" style="background:var(--ege-acik)">
      <div class="kart-baslik"><h3>📲 Telefonuna kur</h3><button class="sil" data-kurulum-gizle aria-label="Gizle">×</button></div>
@@ -1018,6 +1025,11 @@ function pAyarlar(){
    <label>Beslenmem</label>
    <div class="cip-grup"><button class="cip-sec ${P.glutensiz?"aktif":""}" data-a-glutensiz>🌾 Glutensiz besleniyorum</button></div>
    <p class="kucuk soluk" style="margin-top:4px">Açarsan Sofra'da glutensiz besinler öne çıkar, öneriler ve hazır tabaklar glutensiz olur.</p>
+   <h3 style="margin-top:24px">🎨 Kendime 10 dakika</h3>
+   <div class="ikili"><div><label>Hatırlatma saati</label><input id="aMSaat" type="time" value="${kac(D.mandalaSaat)}"></div><div></div></div>
+   <p class="kucuk soluk" style="margin-top:4px">Boş bırakırsan hatırlatmaz. O gün mandalanı bitirdiysen de rahatsız etmez.</p>
+   <label>Benim müziğim (isteğe bağlı)</label><input id="aMuzik" type="url" inputmode="url" placeholder="YouTube ya da Spotify bağlantısı" value="${kac(D.muzikUrl)}">
+   <p class="kucuk soluk" style="margin-top:4px">Uygulamanın kendi handpan sesi internetsiz çalışır. Sevdiğin bir listen varsa buraya ekle; boyarken "Müziğim" düğmesi çıkar.</p>
    <p class="kucuk soluk" style="margin-top:6px">Kalori ihtiyacı kişiden kişiye değişir. Emin değilsen bir diyetisyene danışabilirsin.</p>
    <button class="btn tam" style="margin-top:14px" id="aKaydet">Kaydet</button>
    <h3 style="margin-top:24px">Hatırlatmalar</h3>
@@ -1041,6 +1053,11 @@ function pAyarlar(){
     P.suHedef=Math.min(15,Math.max(4,+p.querySelector("#aSu").value||10));
     const ic=p.querySelector("[data-a-icecek].aktif");if(ic)P.icecek=ic.dataset.aIcecek;
     if(p.querySelector("[data-a-glutensiz]").classList.contains("aktif"))P.glutensiz=true;else delete P.glutensiz;
+    const ms=p.querySelector("#aMSaat").value;D.mandalaSaat=/^\d{2}:\d{2}$/.test(ms)?ms:"";
+    const mu=p.querySelector("#aMuzik").value.trim();
+    if(mu&&!guvenliUrl(mu)){tost("Müzik bağlantısı https:// ile başlamalı");return}
+    D.muzikUrl=mu?guvenliUrl(mu):"";
+    hatirlaticiKur();
     kaydet();p.remove();ciz();tost("Kaydedildi");
   };
   p.querySelector("#aBildirim").onclick=async()=>{
@@ -1148,8 +1165,11 @@ function pFoto(tip,fid){
 /* ============ OLAYLAR ============ */
 document.addEventListener("click",e=>{
   if(!hazir)return;
+  if(e.target.closest(".mekran"))return;   // mandala ekranı kendi tıklamalarını yönetir
   const t=e.target.closest("button,[data-git],img[data-foto-ac]");if(!t)return;
   const d=t.dataset;
+  if(d.mAc!==undefined){mandalaAc();return}
+  if(d.mDefter!==undefined){mandalaDefter();return}
   if(d.isim){$("#uygulama").innerHTML=mektup(d.isim);return}
   if(d.basla){D.profil={ad:d.basla,kalori:1800,suHedef:10,baslangic:bugun()};kaydet();ciz();return}
   if(d.sekme){sekme=d.sekme;ciz();scrollTo(0,0);if(sekme==="yol"&&kilitli())kilidiAc(ciz);return}
@@ -1269,6 +1289,8 @@ function hatirlaticiKur(){
   });
   {const z=new Date();z.setHours(IKRAM_SAAT,0,0,0);const fark=z-simdi;
     if(fark>0)zamanlayicilar.push(setTimeout(()=>{const m=ikramMetni();bildir(m.baslik,m.soz);if(sekme==="bugun")ciz()},fark))}
+  if(D.mandalaSaat){const [s,d]=D.mandalaSaat.split(":").map(Number);const z=new Date();z.setHours(s,d,0,0);const fark=z-simdi;
+    if(fark>0)zamanlayicilar.push(setTimeout(()=>{if(!D.mandala[bugun()]?.bitti)bildir("🎨 Kendine 10 dakika","Bugünün mandalası ve handpan sesi seni bekliyor, "+D.profil.ad+".")},fark))}
   [11,14,17].forEach(s=>{const z=new Date();z.setHours(s,0,0,0);const fark=z-simdi;
     if(fark>0)zamanlayicilar.push(setTimeout(()=>{if((D.su[bugun()]||0)<suHedef())bildir("💧 Su molası","Bir bardak su içtin mi?")},fark))});
 }

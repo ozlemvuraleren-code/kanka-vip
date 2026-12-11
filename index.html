@@ -110,6 +110,32 @@ main{padding:0 16px}
 .ozel-kutu{background:var(--krem);border-radius:14px;padding:10px 12px;margin-top:8px}
 .ozel-kutu select{width:100%}
 
+/* Kendime 10 dakika */
+.mkart{display:flex;gap:14px;align-items:center;background:linear-gradient(135deg,#FFFFFF,#F5EEF8)}
+.mkart .mini{flex:0 0 92px;width:92px;padding:0;background:none}
+.mkart .mini svg{width:100%;height:auto;display:block}
+.mhafta{display:flex;gap:7px;margin-top:10px;font-size:14px;color:var(--soluk)}
+.mekran{position:fixed;inset:0;z-index:25;background:linear-gradient(180deg,#FBF5EE 0%,#F3EAF5 100%);display:flex;flex-direction:column;overflow-y:auto;-webkit-overflow-scrolling:touch}
+.mbar{display:flex;align-items:center;justify-content:space-between;gap:10px;padding:calc(10px + env(safe-area-inset-top)) 14px 8px}
+.mbar button{width:44px;height:44px;flex:0 0 44px;border-radius:99px;background:rgba(255,255,255,.8);font-size:21px;box-shadow:0 1px 4px rgba(62,52,65,.1)}
+.mzaman{font-weight:700;color:var(--soluk);font-size:15px;text-align:center}
+.mtuval{width:min(94vw,56vh,520px);margin:8px auto 0;touch-action:manipulation;-webkit-tap-highlight-color:transparent}
+.mtuval svg{width:100%;height:auto;display:block;filter:drop-shadow(0 6px 16px rgba(62,52,65,.12))}
+.mtuval path{cursor:pointer;transition:fill .25s}
+.mpalet{display:flex;gap:10px;overflow-x:auto;padding:16px 16px 8px;scrollbar-width:none}
+.mpalet button{flex:0 0 40px;width:40px;height:40px;border-radius:99px;border:3px solid #fff;box-shadow:0 1px 5px rgba(0,0,0,.2)}
+.mpalet button.aktif{outline:3px solid var(--murekkep);outline-offset:2px}
+.malt{display:flex;gap:10px;justify-content:center;flex-wrap:wrap;padding:12px 16px calc(20px + env(safe-area-inset-bottom))}
+.nefes{flex:1;display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;padding:20px}
+.nefes .daire{width:220px;height:220px;border-radius:50%;background:radial-gradient(circle at 40% 35%,#FBE3DA,#E9806A 75%);animation:nefesAl 12s ease-in-out infinite;opacity:.88}
+@keyframes nefesAl{0%{transform:scale(.55)}33.3%{transform:scale(1)}50%{transform:scale(1)}100%{transform:scale(.55)}}
+.nefes .komut{font-family:Fraunces,serif;font-size:30px;margin-top:30px}
+.nefes .rehber{max-width:320px;margin-top:12px;color:var(--soluk);min-height:3.2em}
+.mgrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(140px,1fr));gap:12px;padding:14px 16px 20px}
+.mgrid button{background:#fff;border-radius:18px;padding:10px;text-align:center;box-shadow:0 2px 8px rgba(62,52,65,.08)}
+.mgrid svg{width:100%;height:auto;display:block}
+@media (prefers-reduced-motion:reduce){.nefes .daire{animation-duration:12s}}
+
 /* Yolculuk */
 .aylar{display:flex;gap:8px;overflow-x:auto;padding:4px 2px 10px;scrollbar-width:none}
 .aylar::-webkit-scrollbar{display:none}
@@ -240,6 +266,7 @@ nav button.aktif svg{background:var(--mercan-acik);border-radius:10px;padding:2p
 
 <script src="sozler.js"></script>
 <script src="besinler.js"></script>
+<script src="mandala.js"></script>
 <script src="app.js"></script>
 </body>
 </html>
