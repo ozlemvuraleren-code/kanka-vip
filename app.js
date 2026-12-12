@@ -280,7 +280,7 @@ function kaloriHedef(){return D.profil?.kalori||1800}
 function oneriGonderilebilir(){return D.profil&&D.profil.ad!=="Özlem"}
 function oneriGonder(){
   const metin="💡 Kanka VIP için önerim:\n\n\n— "+(D.profil?.ad||"");
-  window.open("https://wa.me/?text="+encodeURIComponent(metin),"_blank","noopener");
+  waMesaj(metin);
 }
 function oneriKarti(){
   return oneriGonderilebilir()?`<div class="kart" style="background:var(--gunes-acik);text-align:center">
@@ -339,7 +339,7 @@ function ikramKarti(){
 }
 function paylas(metin){
   if(navigator.share){navigator.share({text:metin}).catch(()=>{})}
-  else window.open("https://wa.me/?text="+encodeURIComponent(metin),"_blank","noopener");
+  else waMesaj(metin);
 }
 function fotoKucult(dosya){return new Promise((ok,hata)=>{
   const r=new FileReader();r.onerror=hata;r.onload=()=>{const img=new Image();img.onerror=hata;img.onload=()=>{
@@ -657,9 +657,28 @@ function guvenliUrl(u){
   if(!/^[a-z][a-z0-9+.-]*:/i.test(u))u="https://"+u;
   try{const x=new URL(u);return (x.protocol==="https:"||x.protocol==="http:")&&x.hostname.includes(".")?x.href:null}catch(_){return null}
 }
+/* Android'de ana ekrana kurulu uygulamadan açılan wa.me bağlantısı WhatsApp'ı değil bir web sayfasını açıyor.
+   Android'de WhatsApp'ı "whatsapp://" adresiyle (Chrome intent bağlantısı) açarız; WhatsApp yoksa web adresine düşer.
+   Bu bağlantılar yalnızca burada, sabit kalıpla üretilir; kullanıcı verisi yalnızca kodlanmış metin/numara olarak girer. */
+function androidMu(){return /android/i.test(navigator.userAgent)}
+function waIntent(yol,web){return `intent://${yol}#Intent;scheme=whatsapp;S.browser_fallback_url=${encodeURIComponent(web)};end`}
+function waKisayol(u){
+  if(!androidMu())return null;
+  try{const x=new URL(u);if(!/(^|\.)(wa\.me|whatsapp\.com)$/i.test(x.hostname))return null;
+    const no=x.hostname.toLowerCase()==="wa.me"?x.pathname.replace(/\D/g,""):"";
+    return waIntent(no?"send?phone="+no:"send",u);
+  }catch(_){return null}
+}
+function waMesaj(metin){
+  const web="https://wa.me/?text="+encodeURIComponent(metin);
+  if(androidMu()){location.href=waIntent("send?text="+encodeURIComponent(metin),web);return}
+  window.open(web,"_blank","noopener");
+}
 function kisayolHTML(k,duzen){
   const ic=`<span class="yuvar" style="background:${kac(k.renk||kitapRenk(k.ad))}">${kac(k.ad.charAt(0).toLocaleUpperCase("tr"))}</span><span class="ad">${kac(k.ad)}</span>`;
-  return duzen?`<div class="kisayol">${ic}<button class="cikar" data-kisayol-sil="${k.id}" aria-label="${kac(k.ad)} kaldır">×</button></div>`
+  if(duzen)return `<div class="kisayol">${ic}<button class="cikar" data-kisayol-sil="${k.id}" aria-label="${kac(k.ad)} kaldır">×</button></div>`;
+  const wa=waKisayol(k.url);
+  return wa?`<a class="kisayol" href="${kac(wa)}">${ic}</a>`
     :`<a class="kisayol" href="${kac(k.url)}" target="_blank" rel="noopener noreferrer">${ic}</a>`;
 }
 function araLink(site,q){
@@ -1289,7 +1308,7 @@ document.addEventListener("click",e=>{
   if(d.oneriGonder!==undefined){oneriGonder();return}
   if(d.ikramIc!==undefined){(D.ikram=D.ikram||{})[bugun()]=true;kaydet();ciz();tost(icecek()==="cay"?"Afiyet olsun 🫖":"Afiyet olsun ☕");return}
   if(d.ikramTesekkur!==undefined){const t=icecek();
-    window.open("https://wa.me/?text="+encodeURIComponent((t==="cay"?"🫖 Çay için":"☕ Kahve için")+" teşekkürler Özlem! 💛\n— "+D.profil.ad),"_blank","noopener");return}
+    waMesaj((t==="cay"?"🫖 Çay için":"☕ Kahve için")+" teşekkürler Özlem! 💛\n— "+D.profil.ad);return}
   if(d.yedekVer!==undefined){yedekVer();return}
   if(d.yedekRehber!==undefined){pYedekRehber();return}
   if(d.yedekErtele!==undefined){D.yedekErtele=bugun();kaydet();ciz();tost("Tamam, iki gün sonra yine hatırlatırım");return}

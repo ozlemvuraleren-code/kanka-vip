@@ -4,7 +4,7 @@
    - Android'de (Chrome, kurulu uygulama) sabah günaydın bildirimi gönderir.
    Kullanıcının kayıtları burada değil, telefondaki IndexedDB'de durur ve hiçbir yere gönderilmez. */
 "use strict";
-const SURUM = "gunlugum-v11";
+const SURUM = "gunlugum-v12";
 const FONT_DEPO = "gunlugum-font-v1";
 const DOSYALAR = ["./", "index.html", "app.js", "sozler.js", "besinler.js", "mandala.js", "manifest.webmanifest",
   "ikon-192.png", "ikon-512.png", "apple-touch-icon.png", "favicon.png"];
