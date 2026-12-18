@@ -1,13 +1,12 @@
 /* Kanka VIP — "Kendime 10 dakika": kısa nefes çalışması, handpan sesleri, mandala boyama.
    - Her günün mandalası tarihten üretilir (dosya yok, her gün farklı, hep aynı gün aynı desen).
    - Handpan sesi telefonda Web Audio ile üretilir: kayıt yok, telif yok, internet gerekmez.
-   - Boyalar D.mandala[tarih].r içinde { bölge no: "#renk" } olarak telefonda saklanır. */
+   - Boyalar D.mandala[tarih].r içinde { bölge no: "#renk" } olarak telefonda saklanır.
+   - Sürüm 2 (v:2): haftalık temalı yeni mandala (mandala-yeni.js + haftalar.js) ve güç kartı.
+     v işareti olmayan, önceden boyanmış mandalalar eski desenleriyle (mandalaSekil) görünmeye devam eder. */
 
-const M_RENKLER=[ // 4 sıra × 10: kırmızı-pembe-turuncu · sarı-yeşil · mavi-mor · toprak-nötr (son beyaz = silgi)
-  "#B23A48","#E05A5A","#E9806A","#F4A58F","#F7CFC2","#C96F8F","#E88FAE","#F4C3D2","#E8743B","#F5A962",
-  "#F2C877","#F8E6B0","#E9D758","#C5D86D","#8DB255","#5B8E4E","#7FAF95","#B8D8C4","#3F7F6E","#A7D7C5",
-  "#2E5E8C","#4A86A8","#9CC5DC","#5FB3C9","#CDE7F0","#6A5AA8","#A98FC4","#D9CCEA","#8E4F9E","#C9A3D4",
-  "#8E6E5E","#B98B6E","#D8C3A5","#EFE3D0","#A0522D","#6B6B6B","#A9A9A9","#D9D9D9","#3E3441","#FFFFFF"];
+// 6 sıra × 10 sütun: her sütun bir renk ailesi, yukarıdan aşağı açıktan koyuya (ilk sıranın sonu beyaz = silgi)
+const M_RENKLER=[0,1,2,3,4,5].flatMap(t=>M2_AILE.map(a=>a[4][t]));
 const M_MUZIK_ARA=[["YouTube'da handpan ara","https://www.youtube.com/results?search_query="+encodeURIComponent("handpan rahatlatıcı müzik")],
   ["Spotify'da handpan ara","https://open.spotify.com/search/"+encodeURIComponent("handpan")]];
 const M_DUYGU=[{k:"sakin",e:"😌",a:"Sakinleştim"},{k:"hafif",e:"🌿",a:"Hafifledim"},{k:"keyif",e:"😊",a:"Keyiflendim"},
@@ -137,24 +136,33 @@ document.addEventListener("visibilitychange",()=>{
 });
 
 /* ---- Kayıt yardımcıları ---- */
-function mKayit(tarih){if(!D.mandala[tarih])D.mandala[tarih]={r:{},bitti:false,duygu:"",sure:0};return D.mandala[tarih]}
+function mKayit(tarih){let m=D.mandala[tarih];
+  if(!m)m=D.mandala[tarih]={r:{},bitti:false,duygu:"",sure:0,v:2,guc:""};
+  else if(m.v!==2&&!mDoluMu(m))m.v=2;   // hiç boyanmamış eski kayıt: yeni desene geçebilir
+  return m}
 function mDoluMu(m){return !!m&&(m.bitti||Object.keys(m.r||{}).length>0)}
+function mSurum(m){return m&&m.v!==2&&mDoluMu(m)?1:2}
+function mSVG(t,m,dis){return mSurum(m)===1?mandalaSVG(t,m.r,dis):mandala2SVG(t,m&&m.r,dis)}
+function mVarsayilanRenk(t){return mSurum(D.mandala[t])===2?mandala2Bilgi(t).palet[0]:M_RENKLER[2]}
+function mHex(h){h=h.replace("#","");return [0,2,4].map(i=>parseInt(h.substr(i,2),16))}
+function mKaris(a,b,t){const x=mHex(a),y=mHex(b);return "#"+x.map((v,i)=>Math.round(v+(y[i]-v)*t).toString(16).padStart(2,"0")).join("")}
+function mKaranlik(acik){if(mEkran)mEkran.classList.toggle("mkaranlik",!!acik)}
 function mDuyguBul(k){return M_DUYGU.find(d=>d.k===k)}
 
 /* ---- Bugün kartı ---- */
 function mandalaKarti(){
-  const b=bugun(),m=D.mandala[b],dolu=m&&Object.keys(m.r).length>0;
+  const b=bugun(),m=D.mandala[b],dolu=m&&Object.keys(m.r).length>0,B=mandala2Bilgi(b);
   const sayi=Object.values(D.mandala).filter(mDoluMu).length;
   const gunler=Array.from({length:7},(_,i)=>{const d=new Date();d.setDate(d.getDate()-6+i);const k=bugun(d);
     const x=D.mandala[k];return `<span title="${k}" style="opacity:${x&&x.bitti?1:.35}">${x&&x.bitti?"🌸":"·"}</span>`}).join("");
   const baslik=m&&m.bitti?"Bugün kendine vakit ayırdın ✓":dolu?"Mandalan yarım kaldı":"Bugünün mandalası hazır";
-  const alt=m&&m.bitti&&m.duygu?`${mDuyguBul(m.duygu)?.e||""} ${mDuyguBul(m.duygu)?.a||""}`:"Nefes, handpan sesi ve boyama. Acele yok.";
+  const alt=m&&m.bitti&&m.duygu?`${mDuyguBul(m.duygu)?.e||""} ${mDuyguBul(m.duygu)?.a||""}`:`<b>${kac(B.hafta.ad)}</b> haftası · ${kac(B.sembolAd)}. Nefes, handpan sesi ve boyama.`;
   return `<div class="kart mkart">
-    <button class="mini" data-m-ac aria-label="Bugünün mandalasını aç">${mandalaSVG(b,m&&m.r)}</button>
+    <button class="mini" data-m-ac aria-label="Bugünün mandalasını aç">${mSVG(b,m)}</button>
     <div style="flex:1;min-width:0"><div class="etiket">🎨 Kendime 10 dakika</div>
       <h3 style="margin:4px 0 2px">${baslik}</h3><p class="kucuk soluk">${alt}</p>
       <div class="satir" style="margin-top:10px;gap:8px;flex-wrap:wrap"><button class="btn ince" data-m-ac>${m&&m.bitti?"Yeniden aç":dolu?"Devam et":"Başla"}</button>
-      ${sayi?`<button class="btn ince ikincil" data-m-defter>Defterim · ${sayi}</button>`:""}</div>
+      ${sayi?`<button class="btn ince ikincil" data-m-defter>Güç galerim · ${sayi}</button>`:""}</div>
       <div class="mhafta" aria-label="Son 7 gün">${gunler}</div></div></div>`;
 }
 
@@ -165,15 +173,19 @@ function mEkranAc(){
   mEkran=document.createElement("div");mEkran.className="mekran";
   document.body.appendChild(mEkran);document.body.style.overflow="hidden";
   mEkran.addEventListener("click",mTik);
-  mEkran.addEventListener("input",e=>{if(e.target.id==="mSerbest"&&mDurum)mRenkSec(e.target.value.toUpperCase())});
+  mEkran.addEventListener("input",e=>{
+    if(e.target.id==="mSerbest"&&mDurum)mRenkSec(e.target.value.toUpperCase());
+    if(e.target.id==="mGucum"&&mDurum&&mDurum.tarih){mKayit(mDurum.tarih).guc=e.target.value.slice(0,40);kaydet()}
+  });
   return mEkran;
 }
 let mDurum=null;   // {tarih, adim, renk, geri:[], basla, gecen, zz, nz, zilCaldi}
+function mYeniDurum(t){return {tarih:t,renk:mVarsayilanRenk(t),geri:[],basla:Date.now(),zilCaldi:false,ses:true}}
 function mandalaAc(tarih){
   tarih=tarih||bugun();
   const m=D.mandala[tarih];
   mEkranAc();
-  mDurum={tarih,renk:M_RENKLER[0],geri:[],basla:Date.now(),zilCaldi:false,ses:true};
+  mDurum=mYeniDurum(tarih);
   if(mDurum.ses)mDurum.ses=Handpan.baslat(tarih);
   if(tarih===bugun()&&!mDoluMu(m))mNefes();else mBoya();
 }
@@ -182,31 +194,55 @@ function mBar(orta){
     <button data-m-ses aria-label="Ses">${mDurum.ses?"🔊":"🔇"}</button></div>`;
 }
 function mNefes(){
-  clearInterval(mDurum.nz);
+  clearInterval(mDurum.nz);mKaranlik(false);
   mDurum.adim="nefes";
   mEkran.innerHTML=`${mBar("Önce biraz nefes")}
    <div class="nefes"><div class="daire"></div><div class="komut" id="mKomut">Nefes al</div>
      <p class="rehber" id="mRehber">${M_REHBER[0]}</p><p class="kucuk soluk" id="mSay">1 / ${M_DONGU}</p></div>
-   <div class="malt"><button class="btn ikincil" data-m-boya>Boyamaya geç ›</button></div>`;
+   <div class="malt"><button class="btn ikincil" data-m-niyet>Devam et ›</button></div>`;
   const bas=Date.now();
   mDurum.nz=setInterval(()=>{
     if(!mEkran||mDurum.adim!=="nefes")return clearInterval(mDurum.nz);
     const g=Date.now()-bas,d=Math.floor(g/12000),e=g%12000;
-    if(d>=M_DONGU){clearInterval(mDurum.nz);return mBoya()}
+    if(d>=M_DONGU){clearInterval(mDurum.nz);return mNiyet()}
     const k=document.getElementById("mKomut");if(k)k.textContent=e<4000?"Nefes al":e<6000?"Tut":"Yavaşça ver";
     const r=document.getElementById("mRehber");if(r&&r.dataset.d!==String(d)){r.dataset.d=d;r.textContent=M_REHBER[d%M_REHBER.length]}
     const s=document.getElementById("mSay");if(s)s.textContent=`${d+1} / ${M_DONGU}`;
   },250);
 }
+/* Haftanın teması (haftanın ilk açılışında) + günün sembolü ve sorusu */
+function mNiyet(temaGoster){
+  clearInterval(mDurum.nz);mKaranlik(false);
+  if(mSurum(D.mandala[mDurum.tarih])===1)return mBoya();
+  mDurum.adim="niyet";
+  const t=mDurum.tarih,B=mandala2Bilgi(t),H=haftaBul(t),yeni=t===bugun()&&D.haftaGordu!==H.anahtar,goster=yeni||temaGoster;
+  mEkran.innerHTML=`${mBar(kac(B.tema.ad))}
+   <div class="mniyet">
+     ${goster?`<div class="mhbilgi"><div class="etiket">${yeni?"✨ Yeni hafta başlıyor":"Bu haftanın teması"}</div>
+       <h2>${kac(B.hafta.ad)} haftası</h2><p>${kac(B.hafta.bilgi)}</p></div>`
+     :`<div class="etiket">${kac(B.hafta.ad)} haftası · ${B.gunAd}</div>`}
+     <div class="msembol">${mandala2SVG(t,null)}</div>
+     <div class="msembol-ad">${kac(B.sembolAd)}</div>
+     <p class="manlam">${kac(B.anlam)}</p>
+     <h2 class="msoru">${kac(B.niyet)}</h2>
+     <p class="kucuk soluk">Cevabı yazmak zorunda değilsin; boyarken aklında tut.</p>
+     ${goster?"":`<button class="btn ince ikincil" style="margin-top:12px" data-m-hbilgi>Bu haftanın temasını oku</button>`}
+   </div>
+   <div class="malt"><button class="btn ada" data-m-boya>Boyamaya başla ›</button></div>`;
+  if(yeni){D.haftaGordu=H.anahtar;kaydet()}
+}
 function mBoya(){
-  clearInterval(mDurum.nz);
+  clearInterval(mDurum.nz);mKaranlik(false);
   mDurum.adim="boya";
-  const t=mDurum.tarih,m=mKayit(t);
+  const t=mDurum.tarih,m=mKayit(t),v2=mSurum(m)===2,B=v2?mandala2Bilgi(t):null;
   const tarihYazi=t===bugun()?"Bugünün mandalası":trTarih(t,true);
+  const dugme=r=>`<button data-m-renk="${r}" class="${r===mDurum.renk?"aktif":""}${r==="#FFFFFF"?" silgi":""}" style="background:${r}" aria-label="${r==="#FFFFFF"?"Beyaz / sil":"Renk "+r}"></button>`;
   mEkran.innerHTML=`${mBar(`<span id="mSure">${tarihYazi}</span>`)}
+   ${v2?`<p class="msoru-k">💭 ${kac(B.niyet)}</p>`:""}
    <p class="kucuk soluk" style="text-align:center;margin:0 16px">Bir renk seç, bir bölmeye dokun. Doğru ya da yanlış renk yok.</p>
-   <div class="mtuval" id="mTuval">${mandalaSVG(t,m.r)}</div>
-   <div class="mpalet">${M_RENKLER.map(r=>`<button data-m-renk="${r}" class="${r===mDurum.renk?"aktif":""}${r==="#FFFFFF"?" silgi":""}" style="background:${r}" aria-label="${r==="#FFFFFF"?"Beyaz / sil":"Renk "+r}"></button>`).join("")}</div>
+   <div class="mtuval" id="mTuval">${mSVG(t,m)}</div>
+   ${v2?`<div class="mgunpalet"><span class="kucuk soluk">Günün paleti ✨</span>${B.palet.map(dugme).join("")}</div>`:""}
+   <div class="mpalet">${M_RENKLER.map(dugme).join("")}</div>
    <div class="mpalet-alt">
      <label class="mserbest" title="İstediğin rengi seç">🎨 Başka renk<input type="color" id="mSerbest" value="${/^#[0-9a-f]{6}$/i.test(mDurum.renk)?mDurum.renk:"#E9806A"}"></label>
      <span class="kucuk soluk">Seçili:</span><span class="msecili" id="mSecili" style="background:${mDurum.renk}"></span>
@@ -222,12 +258,12 @@ function mBoya(){
   sureYaz();mDurum.zz=setInterval(sureYaz,5000);
 }
 function mBitir(){
-  clearInterval(mDurum.zz);
+  clearInterval(mDurum.zz);mKaranlik(false);
   mDurum.adim="bitir";
   const t=mDurum.tarih,m=mKayit(t);
   mEkran.innerHTML=`${mBar("")}
    <div style="padding:6px 20px 30px;text-align:center">
-     <div class="mtuval" style="width:min(64vw,40vh,320px)">${mandalaSVG(t,m.r)}</div>
+     <div class="mtuval" style="width:min(64vw,36vh,320px)">${mSVG(t,m)}</div>
      <h2 style="font-family:Fraunces,serif;margin:18px 0 6px">Nasıl hissediyorsun?</h2>
      <div class="cip-grup" style="justify-content:center">${M_DUYGU.map(d=>`<button class="cip-sec ${m.duygu===d.k?"aktif":""}" data-m-duygu="${d.k}">${d.e} ${d.a}</button>`).join("")}</div>
      <div id="mSon"></div>
@@ -236,11 +272,48 @@ function mBitir(){
 }
 function mSonGoster(){
   const s=document.getElementById("mSon");if(!s)return;
+  const m=D.mandala[mDurum.tarih];
+  if(mSurum(m)===2){
+    s.innerHTML=`<label for="mGucum" style="display:block;margin:20px 0 6px;font-weight:700">Bugünkü gücüm ne? <span class="soluk" style="font-weight:400">(istersen, tek kelime)</span></label>
+      <input id="mGucum" maxlength="40" autocomplete="off" placeholder="Örneğin: sabır, cesaret, gülmek" value="${kac(m.guc||"")}" style="max-width:320px;margin:0 auto;display:block;text-align:center">
+      <div class="satir" style="justify-content:center;margin-top:16px"><button class="btn ada" data-m-kart>✨ Güç kartımı gör</button></div>`;
+    return;
+  }
   s.innerHTML=`<p style="margin:18px 0 12px">Kendine ayırdığın bu zaman için teşekkürler 💛</p>
     <div class="satir" style="justify-content:center;gap:8px;flex-wrap:wrap">
       <button class="btn" data-m-paylas>Kızlarla paylaş</button>
-      <button class="btn ikincil" data-m-defter>Mandala defterim</button>
+      <button class="btn ikincil" data-m-defter>Güç galerim</button>
       <button class="btn ikincil" data-m-kapat>Kapat</button></div>`;
+}
+/* ---- Güç kartı: koyu zeminde ışıyan mandala ---- */
+function mKartBilgi(t){
+  const m=D.mandala[t],B=mandala2Bilgi(t),oku=m2RenkOkuma(m.r),du=mDuyguBul(m.duygu);
+  const ana=oku[0]?oku[0][4][3]:"#9B5DE5";
+  return {m,B,oku,du,ana,ic:mKaris(ana,"#FFFFFF",.35),orta:mKaris(ana,"#1A1030",.45)};
+}
+function mGucKarti(){
+  clearInterval(mDurum.zz);clearInterval(mDurum.nz);
+  mDurum.adim="kart";mKaranlik(true);
+  const t=mDurum.tarih,{m,B,oku,du,ic,orta}=mKartBilgi(t);
+  mEkran.innerHTML=`<div class="mbar"><button data-m-kapat aria-label="Kapat">×</button><span class="mzaman">Güç kartın</span>
+     <button data-m-ses aria-label="Ses">${mDurum.ses?"🔊":"🔇"}</button></div>
+   <div class="gkart" style="background:radial-gradient(circle at 50% 30%,${ic} 0%,${orta} 30%,#140B26 70%)">
+     <div class="gk-ust">${kac(B.tema.ad)} · ${kac(B.hafta.ad)} haftası</div>
+     <div class="gk-mandala">${mSVG(t,m)}</div>
+     <div class="gk-sembol">${kac(B.sembolAd)}</div>
+     <div class="gk-guc">“${kac(B.guc)}”</div>
+     <div class="gk-anlam">${kac(B.anlam)}</div>
+     ${oku.length?`<div class="gk-renk"><div class="gk-noktalar">${oku.map(a=>`<span style="background:${a[4][2]}"></span>`).join("")}</div>
+       <div>${oku.map(a=>`<b>${a[1]}</b> ${a[2]}`).join(" · ")}</div>
+       <p>${oku.slice(0,2).map(a=>a[3]).join(" ")}</p></div>`:""}
+     ${m.guc?`<div class="gk-gucum">Bugünkü gücüm: <b>${kac(m.guc)}</b></div>`:""}
+     <div class="gk-alt">${kac(D.profil.ad)} · ${trTarih(t)}${du?" · "+du.e+" "+du.a:""} · Kanka VIP</div>
+   </div>
+   <p class="gk-not">Renkler tanı koymaz; sadece kendine sorman için bir kapı aralar: Bugün en çok neye ihtiyacım var?</p>
+   <div class="malt">
+     <button class="btn" data-m-paylas>Kızlarla paylaş</button>
+     <button class="btn ikincil" data-m-defter>Güç galerim</button>
+     <button class="btn ikincil" data-m-boya>🎨 Boyamaya dön</button></div>`;
 }
 function mSureEkle(){
   if(!mDurum||!mDurum.tarih)return;
@@ -260,28 +333,68 @@ function mandalaDefter(){
   else if(mDurum){mSureEkle();clearInterval(mDurum.zz);clearInterval(mDurum.nz)}
   Handpan.durdur();if(mDurum)mDurum.ses=false;
   if(mDurum)mDurum.adim="defter";
+  mKaranlik(false);
   const liste=Object.entries(D.mandala).filter(([,m])=>mDoluMu(m)).sort((a,b)=>b[0].localeCompare(a[0]));
   const toplamDk=Math.round(liste.reduce((t,[,m])=>t+(m.sure||0),0)/60);
-  mEkran.innerHTML=`<div class="mbar"><button data-m-kapat aria-label="Kapat">×</button><span class="mzaman">Mandala defterim</span><span style="width:44px"></span></div>
+  mEkran.innerHTML=`<div class="mbar"><button data-m-kapat aria-label="Kapat">×</button><span class="mzaman">Güç galerim</span><span style="width:44px"></span></div>
    <p class="kucuk soluk" style="text-align:center;margin:0 16px">${liste.length?`${liste.length} mandala · kendine ayırdığın toplam ${toplamDk} dakika`:"Henüz boyanmış mandala yok. İlki bugün olsun mu?"}</p>
-   <div class="mgrid">${liste.map(([t,m])=>`<button data-m-gun="${t}">${mandalaSVG(t,m.r)}
+   <div class="mgrid">${liste.map(([t,m])=>{const v2=mSurum(m)===2&&m.bitti,B=v2?mandala2Bilgi(t):null;
+     return `<button data-m-gun="${t}">${mSVG(t,m)}
      <div class="kucuk" style="margin-top:6px;font-weight:700">${trTarih(t,true)}</div>
-     <div class="kucuk soluk">${m.bitti?(mDuyguBul(m.duygu)?.e||"✓"):"yarım"}</div></button>`).join("")}</div>
+     ${v2?`<div class="mg-guc">“${kac(B.guc)}”</div>`:""}
+     <div class="kucuk soluk">${m.bitti?(mDuyguBul(m.duygu)?.e||"✓")+(m.guc?" · "+kac(m.guc):""):"yarım"}</div></button>`}).join("")}</div>
    ${D.mandala[bugun()]&&mDoluMu(D.mandala[bugun()])?"":`<div class="malt"><button class="btn" data-m-gun="${bugun()}">🎨 Bugünün mandalası</button></div>`}`;
+}
+/* ---- Resim olarak paylaşma ---- */
+async function mResim(t,m){
+  const url=URL.createObjectURL(new Blob([mSVG(t,m,true)],{type:"image/svg+xml"}));
+  try{const img=new Image();await new Promise((ok,no)=>{img.onload=ok;img.onerror=no;img.src=url});return img}
+  finally{setTimeout(()=>URL.revokeObjectURL(url),2000)}
+}
+function mSar(x,metin,gen){const k=String(metin).split(" "),s=[];let a="";
+  for(const w of k){const d=a?a+" "+w:w;if(x.measureText(d).width>gen&&a){s.push(a);a=w}else a=d}if(a)s.push(a);return s}
+async function mKartCiz(t){
+  const {m,B,oku,du,ic,orta}=mKartBilgi(t),W=1080,H=1350,c=document.createElement("canvas");c.width=W;c.height=H;const x=c.getContext("2d");
+  try{await Promise.all(["italic 600 54px Fraunces","700 30px Nunito","400 30px Nunito"].map(f=>document.fonts.load(f)))}catch(_){}
+  x.fillStyle="#140B26";x.fillRect(0,0,W,H);
+  const g=x.createRadialGradient(W/2,430,0,W/2,430,900);g.addColorStop(0,ic);g.addColorStop(.3,orta);g.addColorStop(.75,"#140B26");
+  x.fillStyle=g;x.fillRect(0,0,W,H);
+  x.textAlign="center";x.fillStyle="rgba(255,255,255,.8)";x.font="700 28px Nunito, sans-serif";
+  x.fillText(`${B.tema.ad} · ${B.hafta.ad} haftası`.toLocaleUpperCase("tr-TR"),W/2,82);
+  const img=await mResim(t,m);
+  x.save();x.shadowColor="rgba(255,236,200,.75)";x.shadowBlur=70;x.drawImage(img,W/2-310,120,620,620);x.restore();
+  x.drawImage(img,W/2-310,120,620,620);
+  let y=800;
+  x.fillStyle="#FFE6A8";x.font="700 30px Nunito, sans-serif";x.fillText(B.sembolAd.toLocaleUpperCase("tr-TR"),W/2,y);y+=66;
+  x.fillStyle="#FFFFFF";x.font="italic 600 52px Fraunces, Georgia, serif";
+  for(const s of mSar(x,"“"+B.guc+"”",900)){x.fillText(s,W/2,y);y+=64}
+  y+=4;x.fillStyle="rgba(255,255,255,.85)";x.font="400 30px Nunito, sans-serif";
+  for(const s of mSar(x,B.anlam,900)){x.fillText(s,W/2,y);y+=40}
+  if(oku.length){y+=26;const n=oku.length,ara=46,bas=W/2-(n-1)*ara/2;
+    oku.forEach((a,i)=>{x.beginPath();x.arc(bas+i*ara,y-10,15,0,Math.PI*2);x.fillStyle=a[4][2];x.fill();x.lineWidth=3;x.strokeStyle="rgba(255,255,255,.85)";x.stroke()});
+    y+=50;x.fillStyle="rgba(255,255,255,.9)";x.font="600 28px Nunito, sans-serif";
+    for(const s of mSar(x,oku.map(a=>a[1]+" "+a[2]).join(" · "),940)){x.fillText(s,W/2,y);y+=38}}
+  if(m.guc){y+=24;x.font="400 32px Nunito, sans-serif";x.fillStyle="#FFFFFF";
+    const on="Bugünkü gücüm: ",w1=x.measureText(on).width;x.font="italic 600 40px Fraunces, Georgia, serif";const w2=x.measureText(m.guc).width;
+    const sol=W/2-(w1+w2)/2;x.textAlign="left";x.font="400 32px Nunito, sans-serif";x.fillText(on,sol,y);
+    x.font="italic 600 40px Fraunces, Georgia, serif";x.fillStyle="#FFE6A8";x.fillText(m.guc,sol+w1,y);x.textAlign="center"}
+  x.fillStyle="rgba(255,255,255,.65)";x.font="600 26px Nunito, sans-serif";
+  x.fillText(`${D.profil.ad} · ${trTarih(t)}${du?" · "+du.a:""} · Kanka VIP`,W/2,H-46);
+  return c;
 }
 async function mPaylas(){
   const t=mDurum&&mDurum.tarih;if(!t)return;
   try{
-    const url=URL.createObjectURL(new Blob([mandalaSVG(t,D.mandala[t].r,true)],{type:"image/svg+xml"}));
-    const img=new Image();await new Promise((ok,no)=>{img.onload=ok;img.onerror=no;img.src=url});
-    const c=document.createElement("canvas");c.width=c.height=1080;const x=c.getContext("2d");
-    x.fillStyle="#FBF5EE";x.fillRect(0,0,1080,1080);x.drawImage(img,70,50,940,940);
-    x.fillStyle="#8A7E8C";x.font="600 30px Nunito, sans-serif";x.textAlign="center";
-    x.fillText(`${D.profil.ad} · ${trTarih(t,true)} · Kanka VIP`,540,1040);
-    URL.revokeObjectURL(url);
+    const m=D.mandala[t];let c;
+    if(mSurum(m)===2&&m.bitti)c=await mKartCiz(t);
+    else{const img=await mResim(t,m);
+      c=document.createElement("canvas");c.width=c.height=1080;const x=c.getContext("2d");
+      x.fillStyle="#FBF5EE";x.fillRect(0,0,1080,1080);x.drawImage(img,70,50,940,940);
+      x.fillStyle="#8A7E8C";x.font="600 30px Nunito, sans-serif";x.textAlign="center";
+      x.fillText(`${D.profil.ad} · ${trTarih(t,true)} · Kanka VIP`,540,1040)}
     const blob=await new Promise(ok=>c.toBlob(ok,"image/png"));
-    const dosya=new File([blob],`mandala-${t}.png`,{type:"image/png"});
-    if(navigator.canShare&&navigator.canShare({files:[dosya]})){await navigator.share({files:[dosya],text:"Bugünkü mandalam 🎨💛"});return}
+    const dosya=new File([blob],`guc-karti-${t}.png`,{type:"image/png"});
+    if(navigator.canShare&&navigator.canShare({files:[dosya]})){await navigator.share({files:[dosya],text:"Bugünkü güç kartım 🎨💛"});return}
     const a=document.createElement("a");a.href=URL.createObjectURL(blob);a.download=dosya.name;document.body.appendChild(a);a.click();
     setTimeout(()=>{URL.revokeObjectURL(a.href);a.remove()},1000);tost("Resim indirildi; WhatsApp'tan gönderebilirsin");
   }catch(e){if(e&&e.name!=="AbortError")tost("Resim hazırlanamadı")}
@@ -329,6 +442,8 @@ function mTik(e){
   if(d.mSes!==undefined){
     if(Handpan.acik){Handpan.durdur();mDurum.ses=false}else{mDurum.ses=Handpan.baslat(mDurum.tarih||bugun());if(!mDurum.ses)tost("Bu telefonda ses çalınamadı")}
     b.textContent=mDurum.ses?"🔊":"🔇";if(mDurum.ses)tost("Ses gelmiyorsa telefonun sessiz modunu kapat");return}
+  if(d.mNiyet!==undefined)return mNiyet();
+  if(d.mHbilgi!==undefined)return mNiyet(true);
   if(d.mBoya!==undefined)return mBoya();
   if(d.mRenk){mRenkSec(d.mRenk);return}
   if(d.mGeri!==undefined){const s=mDurum.geri.pop();if(!s)return tost("Geri alınacak bir şey yok");
@@ -344,9 +459,12 @@ function mTik(e){
   if(d.mMuzikDis!==undefined){mSesKapat();return}   // arama bağlantısı kendi kendine açılır
   if(d.mBitir!==undefined){mSureEkle();return mBitir()}
   if(d.mDuygu){const m=mKayit(mDurum.tarih);m.duygu=d.mDuygu;m.bitti=true;kaydet();
-    mEkran.querySelectorAll("[data-m-duygu]").forEach(x=>x.classList.toggle("aktif",x===b));mSonGoster();return}
+    mEkran.querySelectorAll("[data-m-duygu]").forEach(x=>x.classList.toggle("aktif",x===b));
+    if(!document.getElementById("mGucum"))mSonGoster();return}
+  if(d.mKart!==undefined){const g=mEkran.querySelector("#mGucum");if(g){mKayit(mDurum.tarih).guc=g.value.trim().slice(0,40);kaydet()}return mGucKarti()}
   if(d.mPaylas!==undefined)return mPaylas();
   if(d.mDefter!==undefined)return mandalaDefter();
-  if(d.mGun){const t=d.mGun;mDurum={tarih:t,renk:M_RENKLER[0],geri:[],basla:Date.now(),zilCaldi:false,ses:Handpan.baslat(t)};
-    if(t===bugun()&&!mDoluMu(D.mandala[t]))mNefes();else mBoya();return}
+  if(d.mGun){const t=d.mGun,m=D.mandala[t];mDurum=mYeniDurum(t);mDurum.ses=Handpan.baslat(t);
+    if(m&&m.bitti&&mSurum(m)===2)return mGucKarti();
+    if(t===bugun()&&!mDoluMu(m))mNefes();else mBoya();return}
 }

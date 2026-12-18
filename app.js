@@ -166,7 +166,7 @@ const KESIF={
 
 /* ============ DURUM ============ */
 const ANAHTAR="gunlugum_2027";
-const bos={profil:null,gorevler:[],su:{},yemek:[],cevaplar:{},para:[],kumbara:{ad:"",hedef:0,biriken:0},etkinlik:[],anilar:[],kitaplar:[],kitapHedef:12,kisayol:null,ilgiler:null,rutin:[],rutinTik:{},gunluk:{},kilit:null,ikram:{},benimYemek:[],mandala:{},mandalaSaat:"",muzikUrl:"",sonYedek:"",yedekErtele:""};
+const bos={profil:null,gorevler:[],su:{},yemek:[],cevaplar:{},para:[],kumbara:{ad:"",hedef:0,biriken:0},etkinlik:[],anilar:[],kitaplar:[],kitapHedef:12,kisayol:null,ilgiler:null,rutin:[],rutinTik:{},gunluk:{},kilit:null,ikram:{},benimYemek:[],mandala:{},mandalaSaat:"",muzikUrl:"",sonYedek:"",yedekErtele:"",haftaGordu:""};
 let D=JSON.parse(JSON.stringify(bos));
 function kosemVarsayilan(){
   if(!D.profil)return;
@@ -247,7 +247,10 @@ function veriTemizle(v){
   t.kurulumGizle=!!t.kurulumGizle;
   t.mandala=Object.fromEntries(Object.entries(O(t.mandala)).filter(([k])=>/^\d{4}-\d{2}-\d{2}$/.test(k)).map(([k,m])=>{m=O(m);
     const r=Object.fromEntries(Object.entries(O(m.r)).filter(([i,c])=>/^\d{1,3}$/.test(i)&&/^#[0-9a-f]{6}$/i.test(S(c))));
-    return [k,{r,bitti:!!m.bitti,duygu:["sakin","hafif","keyif","yorgun","karisik"].includes(m.duygu)?m.duygu:"",sure:Math.min(86400,Math.max(0,Math.round(N(m.sure))))}]}));
+    const x={r,bitti:!!m.bitti,duygu:["sakin","hafif","keyif","yorgun","karisik"].includes(m.duygu)?m.duygu:"",sure:Math.min(86400,Math.max(0,Math.round(N(m.sure))))};
+    if(m.v===2){x.v=2;x.guc=S(m.guc).slice(0,40)}   // v yoksa eski desenli mandala
+    return [k,x]}));
+  t.haftaGordu=/^\d{4}-\d{1,2}-[0-4]$/.test(S(t.haftaGordu))?t.haftaGordu:"";
   t.mandalaSaat=SAAT(t.mandalaSaat);
   t.sonYedek=/^\d{4}-\d{2}-\d{2}$/.test(S(t.sonYedek))?t.sonYedek:"";
   t.yedekErtele=/^\d{4}-\d{2}-\d{2}$/.test(S(t.yedekErtele))?t.yedekErtele:"";
